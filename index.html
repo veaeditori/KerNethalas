@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>">
+    <title>Ker Nethalas - Compagno di Gioco</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121212;
+            color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+        .container {
+            background-color: #1e1e1e;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.7);
+            max-width: 500px;
+            width: 100%;
+            border: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+        }
+        h2 {
+            text-align: center;
+            color: #ff4646;
+            margin-top: 0;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 1.3em;
+        }
+        
+        /* Tab Principali */
+        .tabs { display: flex; margin-bottom: 15px; border-bottom: 2px solid #333; }
+        .tab-btn {
+            flex: 1; padding: 10px; background: #1a1a1a; color: #888;
+            border: none; cursor: pointer; font-weight: bold; font-size: 0.85em;
+            text-transform: uppercase; border-radius: 6px 6px 0 0;
+        }
+        .tab-btn.active { background: #ff4646; color: white; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Sotto-Tab Interni Scheda */
+        .sub-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 15px; background: #151515; padding: 5px; border-radius: 6px; }
+        .sub-btn {
+            flex: 1; min-width: 85px; padding: 6px; background: #2a2a2a; color: #aaa;
+            border: none; cursor: pointer; font-size: 0.75em; font-weight: bold; text-transform: uppercase; border-radius: 4px;
+        }
+        .sub-btn.active { background: #d4a373; color: #1a1a1a; }
+        .sub-content { display: none; }
+        .sub-content.active { display: block; }
+
+        /* Interfaccia Scontro */
+        .roles-container { display: flex; justify-content: space-between; margin-bottom: 15px; background: #151515; padding: 8px; border-radius: 8px; }
+        .role-box { flex: 1; text-align: center; font-weight: bold; padding: 10px 5px; border-radius: 6px; background: #2a2a2a; margin: 0 4px; color: #666; font-size: 0.9em; }
+        .role-box.active-att { background-color: #8b0000; color: #fff; box-shadow: 0 0 8px #ff4646; }
+        .role-box.active-dif { background-color: #1e5a3e; color: #fff; box-shadow: 0 0 8px #2e7d32; }
+        
+        .trackers-container { display: flex; justify-content: space-between; margin-bottom: 15px; gap: 8px; }
+        .tracker-box { flex: 1; background: #151515; padding: 8px; border-radius: 8px; text-align: center; border: 1px solid #2a2a2a; }
+        .tracker-label { font-size: 0.7em; color: #aaa; font-weight: bold; text-transform: uppercase; margin-bottom: 4px; }
+        .tracker-controls { display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .tracker-btn { background: #333; color: white; border: none; width: 26px; height: 26px; border-radius: 50%; font-size: 1em; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .tracker-value { font-size: 1.2em; font-weight: bold; min-width: 30px; }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        .col { display: flex; flex-direction: column; }
+        label { margin-bottom: 3px; font-size: 0.8em; color: #aaa; font-weight: bold; }
+        
+        input[type="number"], input[type="text"], textarea, select {
+            padding: 8px; border-radius: 6px; border: 1px solid #444; background-color: #2a2a2a; color: #fff; font-size: 0.95em; box-sizing: border-box;
+        }
+        input[type="number"] { text-align: center; }
+
+        /* Blocchi di Selezione Tattica */
+        .selector-container { background: #151515; padding: 10px; border-radius: 8px; margin-bottom: 12px; border: 1px solid #333; }
+        .selector-title { font-size: 0.75em; color: #d4a373; text-transform: uppercase; font-weight: bold; margin-bottom: 6px; text-align: center; }
+        .def-buttons { display: flex; gap: 8px; }
+        .def-btn { flex: 1; padding: 8px; background: #2a2a2a; color: #aaa; border: 1px solid #444; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.8em; text-transform: uppercase; }
+        .def-btn.selected { background: #0288d1; color: white; border-color: #03a9f4; box-shadow: 0 0 6px rgba(2, 136, 209, 0.4); }
+
+        button.action-trigger {
+            width: 100%; padding: 12px; color: white; border: none; border-radius: 6px; font-size: 1em; font-weight: bold; cursor: pointer; text-transform: uppercase; margin-bottom: 10px;
+        }
+        .btn-roll { background-color: #ff4646; }
+        .btn-roll:hover { background-color: #ff6161; }
+        .btn-next { background-color: #d4a373; color: #1a1a1a !important; }
+
+        .dice-display { display: flex; justify-content: space-around; margin-top: 15px; }
+        .die-container { text-align: center; }
+        .die-label { font-size: 0.7em; color: #aaa; margin-bottom: 3px; text-transform: uppercase; }
+        .die { padding: 10px 20px; background: #2b2b2b; border-radius: 8px; border: 2px solid #444; min-width: 50px; text-align: center; font-weight: bold; font-size: 1.2em;}
+        .die.winner { background-color: #1e5a3e; border-color: #2e7d32; }
+        .die.loser { background-color: #8b0000; border-color: #c62828; }
+        
+        #result-box, #table-box { margin-top: 12px; padding: 12px; border-radius: 8px; background-color: #151515; font-size: 0.95em; line-height: 1.4; border-left: 4px solid #ff4646; display: none; }
+        #table-box { border-left-color: #0288d1; background-color: #0f1b29; }
+        .win-text { color: #4caf50; font-weight: bold; }
+        .lose-text { color: #ef5350; font-weight: bold; }
+        .table-title { color: #0288d1; font-weight: bold; display: block; margin-bottom: 3px;}
+        .target-info { font-size: 0.8em; color: #aaa; margin-bottom: 5px; font-style: italic; }
+
+        /* Elementi della Scheda */
+        .sheet-section { background: #151515; padding: 10px; border-radius: 8px; margin-bottom: 10px; border: 1px solid #2a2a2a; }
+        .sheet-section h3 { margin-top: 0; margin-bottom: 8px; color: #d4a373; font-size: 0.9em; text-transform: uppercase; border-bottom: 1px solid #333; padding-bottom: 2px; }
+        
+        /* Doppi Valori (Max / Corrente) */
+        .dual-value { display: flex; align-items: center; gap: 5px; background: #222; padding: 4px 8px; border-radius: 6px; margin-bottom: 5px; }
+        .dual-value label { flex: 1; font-size: 0.85em; }
+        .dual-value input[type="number"] { width: 50px; padding: 4px; font-size: 0.9em; }
+        .dual-ctrl-btn { background: #444; color: white; border: none; width: 22px; height: 22px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+
+        /* Sistema Livelli e PE */
+        .xp-header-box { display: flex; justify-content: space-between; align-items: center; font-weight: bold; margin-bottom: 6px; }
+        .xp-level-display { background: #ff4646; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.85em; text-transform: uppercase; }
+        .xp-text-display { font-size: 0.85em; color: #aaa; }
+        .xp-progress-bg { background: #333; width: 100%; height: 8px; border-radius: 4px; overflow: hidden; margin-bottom: 10px; border: 1px solid #444; }
+        .xp-progress-bar { background: #4caf50; height: 100%; width: 0%; transition: width 0.3s ease; }
+        
+        .xp-grid-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+        .xp-btn { background: #2a2a2a; color: #fff; border: 1px solid #444; padding: 6px 4px; border-radius: 5px; font-size: 0.72em; text-align: left; padding-left: 8px; cursor: pointer; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+        .xp-btn:hover { background: #3a3a3a; border-color: #ff4646; }
+        .xp-btn span { background: #1a1a1a; color: #4caf50; padding: 2px 5px; border-radius: 3px; font-size: 0.9em; margin-right: 4px; border: 1px solid #333; }
+
+        /* Griglia Tessere Risorse */
+        .resources-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+        .resource-card { background: #222; border: 1px solid #333; padding: 8px; border-radius: 6px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .resource-card .title { font-size: 0.8em; font-weight: bold; margin-bottom: 6px; white-space: nowrap; text-transform: uppercase; letter-spacing: 0.5px; }
+        .resource-card input[type="number"] { width: 65px; font-size: 1.2em; font-weight: bold; padding: 4px; border-radius: 5px; }
+
+        /* Liste Capacità ed Elenchi */
+        .skills-list { display: grid; grid-template-columns: 1fr; gap: 5px; }
+        .skill-item { display: flex; align-items: center; justify-content: space-between; background: #222; padding: 6px 10px; border-radius: 5px; }
+        .skill-left { display: flex; align-items: center; gap: 8px; font-size: 0.9em; }
+        .skill-item input[type="checkbox"] { transform: scale(1.1); accent-color: #ff4646; }
+        .skill-item input[type="number"] { width: 50px; padding: 4px; }
+
+        /* Inventario */
+        .equip-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+        .equip-label { width: 110px; font-size: 0.8em; color: #bbb; font-weight: bold; text-transform: uppercase; }
+        .equip-row input[type="text"] { flex: 1; padding: 6px; font-size: 0.9em; }
+
+        .slots-container { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 5px;}
+        .slots-container input[type="text"] { width: 100%; padding: 5px; font-size: 0.85em; }
+        .toggle-box { background: #222; padding: 8px; border-radius: 6px; margin-bottom: 8px; font-size: 0.85em; font-weight: bold; display: flex; align-items: center; gap: 8px; cursor: pointer;}
+        .toggle-box input[type="checkbox"] { accent-color: #d4a373; }
+
+        /* Tracciatore Luce Caselle */
+        .light-tracker { display: flex; flex-direction: column; gap: 6px; margin-top: 5px; background: #222; padding: 8px; border-radius: 6px; }
+        .light-row { display: flex; justify-content: space-between; gap: 4px; }
+        .light-box { flex: 1; height: 24px; appearance: none; -webkit-appearance: none; background: #333; border: 1px solid #555; border-radius: 4px; cursor: pointer; outline: none; transition: background 0.1s; }
+        .light-box:checked { background: #ffb703; border-color: #ffb703; box-shadow: 0 0 6px rgba(255, 183, 3, 0.5); }
+
+        .resist-row { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap: 4px; align-items: center; text-align: center; font-size: 0.85em; margin-bottom: 4px; background: #222; padding: 4px; border-radius: 4px;}
+        .resist-row.header { font-weight: bold; color: #aaa; text-transform: uppercase; font-size: 0.65em; background: transparent; padding-bottom: 0;}
+        .resist-row input[type="checkbox"] { accent-color: #0288d1; justify-self: center; transform: scale(1.05);}
+        .resist-row input[type="checkbox"].chk-rip { accent-color: #4caf50; }
+
+        textarea { width: 100%; height: 50px; resize: none; font-family: inherit; font-size: 0.9em; }
+
+        /* Stili della griglia dadi generici */
+        .dice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+        .dice-grid button { background: #2a2a2a; color: #fff; border: 1px solid #444; padding: 10px; border-radius: 6px; font-weight: bold; font-size: 0.9em; cursor: pointer; text-transform: uppercase; }
+        .dice-grid button:hover { background: #3a3a3a; border-color: #d4a373; }
+
+        /* Bottoni Backup */
+        .backup-container { display: flex; gap: 8px; margin-top: 12px; }
+        .btn-backup { flex: 1; padding: 8px; font-size: 0.8em; font-weight: bold; border-radius: 6px; border: 1px solid #444; cursor: pointer; text-transform: uppercase; color: #fff; }
+        .btn-export { background-color: #2e7d32; }
+        .btn-import { background-color: #37474f; }
+
+        /* Footer per Revisione Applicazione */
+        .app-footer { text-align: center; font-size: 0.7em; color: #555; margin-top: 15px; border-top: 1px dashed #2a2a2a; padding-top: 8px; font-weight: bold; letter-spacing: 0.5px;}
+
+        /* Accampamento */
+        .camp-activity { transition: border-color 0.15s; }
+        .camp-activity.disabled-act { opacity: 0.38; pointer-events: none; }
+        #camp-result.success-camp { border-left: 4px solid #4caf50; background: #0d1a0d !important; }
+        #camp-result.fail-camp   { border-left: 4px solid #ef5350; background: #1a0d0d !important; }
+        #respiro-result { border-left: 4px solid #ffb703; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Ker Nethalas Companion</h2>
+    
+    <div class="tabs">
+        <button id="tab-combat-btn" class="tab-btn active" onclick="switchTab('combat')">Scontro</button>
+        <button id="tab-sheet-btn" class="tab-btn" onclick="switchTab('sheet')">Scheda PG</button>
+        <button id="tab-dice-btn" class="tab-btn" onclick="switchTab('dice')">Tira Dadi</button>
+    </div>
+
+    <div id="tab-combat" class="tab-content active">
+        <div class="roles-container">
+            <div id="role-a" class="role-box active-att">PNG<br><small id="status-a">ATTACCA</small></div>
+            <div id="role-b" class="role-box">Mostro<br><small id="status-b">DIFENDE</small></div>
+        </div>
+
+        <div class="trackers-container">
+            <div class="tracker-box">
+                <div class="tracker-label">Robustezza Corrente</div>
+                <div class="tracker-controls">
+                    <button class="tracker-btn" onclick="modifyCombatRobustezza(-1)">-</button>
+                    <span id="png-hp" class="tracker-value">10</span>
+                    <button class="tracker-btn" onclick="modifyCombatRobustezza(1)">+</button>
+                </div>
+            </div>
+            <div class="tracker-box">
+                <div class="tracker-label">Salute Mostro</div>
+                <div class="tracker-controls">
+                    <button class="tracker-btn" onclick="changeTracker('monster-hp', -1)">-</button>
+                    <span id="monster-hp" class="tracker-value">15</span>
+                    <button class="tracker-btn" onclick="changeTracker('monster-hp', 1)">+</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="col">
+                <label for="stat-b">Abilità Mostro (AC)</label>
+                <input type="number" id="stat-b" value="50" onchange="saveData()">
+            </div>
+            <div class="col">
+                <label for="monster-anatomy">Sagoma Mostro</label>
+                <select id="monster-anatomy" onchange="saveData()">
+                    <option value="umanoide">Umanoide</option>
+                    <option value="quadrupede">Quadrupede</option>
+                    <option value="insettoide">Insettoide</option>
+                    <option value="aracnide">Aracnide</option>
+                    <option value="bipede_alato">Bipede Alato</option>
+                    <option value="serpentoide">Serpentoide</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="png-att-selector-block" class="selector-container">
+            <div class="selector-title">Seleziona Capacità d'Attacco per il PNG</div>
+            <select id="combat-weapon-style" style="width:100%;" onchange="updateCombatLabels()">
+                <option value="Armi a Lama">Armi a Lama (<span id="opt-val-lama">10</span>%)</option>
+                <option value="Armi ad Asta">Armi ad Asta (<span id="opt-val-asta">10</span>%)</option>
+                <option value="Armi Contundenti">Armi Contundenti (<span id="opt-val-cont">10</span>%)</option>
+                <option value="Combattimento Disarmato">Combattimento Disarmato (<span id="opt-val-dis">10</span>%)</option>
+            </select>
+        </div>
+
+        <div id="png-def-selector-block" class="selector-container" style="display: none;">
+            <div class="selector-title">Scegli Difesa PNG per questo Round</div>
+            <div class="def-buttons">
+                <button id="btn-def-arma" class="def-btn selected" onclick="setPngDefense('arma')">Arma Utilizzata (<span id="lbl-val-arma">10</span>%)</button>
+                <button id="btn-def-schivata" class="def-btn" onclick="setPngDefense('schivata')">Schivata (<span id="lbl-val-schivata">10</span>%)</button>
+            </div>
+        </div>
+
+        <button id="action-btn" class="action-trigger btn-roll" onclick="rollDice()">Tira i Dadi</button>
+        <button id="next-btn" class="action-trigger btn-next" onclick="prossimoTurno()" style="display: none;">Prossimo Turno</button>
+
+        <div class="dice-display">
+            <div class="die-container">
+                <div class="die-label">Dado PNG</div>
+                <div id="die-a" class="die">-</div>
+            </div>
+            <div class="die-container">
+                <div class="die-label">Dado Mostro</div>
+                <div id="die-b" class="die">-</div>
+            </div>
+        </div>
+
+        <div id="result-box"></div>
+        <div id="table-box"></div>
+    </div>
+
+    <div id="tab-sheet" class="tab-content">
+        
+        <div class="sub-tabs">
+            <button id="sub-bio-btn" class="sub-btn active" onclick="switchSubTab('bio')">Bio & Vita</button>
+            <button id="sub-skills-btn" class="sub-btn" onclick="switchSubTab('skills')">Capacità</button>
+            <button id="sub-inv-btn" class="sub-btn" onclick="switchSubTab('inv')">Inventario</button>
+            <button id="sub-res-btn" class="sub-btn" onclick="switchSubTab('res')">Resistenze</button>
+            <button id="sub-dung-btn" class="sub-btn" onclick="switchSubTab('dung')">Dungeon</button>
+            <button id="sub-camp-btn" class="sub-btn" onclick="switchSubTab('camp')">⛺ Campo</button>
+        </div>
+
+        <div id="sub-bio" class="sub-content active">
+            <div class="sheet-section">
+                <h3>Anagrafica</h3>
+                <div class="grid" style="margin-bottom:0;">
+                    <div class="col" style="grid-column: span 2;"><label>Nome</label><input type="text" id="bio-nome" value="Sopravvissuto"></div>
+                </div>
+                <div style="margin-top: 5px; display:flex; flex-direction:column;">
+                    <label>Obiettivi Personali</label><input type="text" id="bio-obiettivi" placeholder="I tuoi scopi...">
+                </div>
+            </div>
+
+            <div class="sheet-section">
+                <h3>Statistiche Vitali (Max / Corrente)</h3>
+                <div class="dual-value">
+                    <label>Salute Corporea</label>
+                    <input type="number" id="max-salute" value="10">
+                    <button class="dual-ctrl-btn" onclick="changeDual('cur-salute', -1)">-</button>
+                    <input type="number" id="cur-salute" value="10">
+                    <button class="dual-ctrl-btn" onclick="changeDual('cur-salute', 1)">+</button>
+                </div>
+                <div class="dual-value">
+                    <label>Robustezza</label>
+                    <input type="number" id="max-robustezza" value="10" onchange="syncRobustezzaFromMax()">
+                    <button class="dual-ctrl-btn" onclick="changeDual('cur-robustezza', -1); syncToCombat();">-</button>
+                    <input type="number" id="cur-robustezza" value="10" onchange="syncToCombat();">
+                    <button class="dual-ctrl-btn" onclick="changeDual('cur-robustezza', 1); syncToCombat();">+</button>
+                </div>
+                <div class="dual-value">
+                    <label>Etere</label>
+                    <input type="number" id="max-etere" value="5">
+                    <button class="dual-ctrl-btn" onclick="changeDual('cur-etere', -1)">-</button>
+                    <input type="number" id="cur-etere" value="5">
+                    <button class="dual-ctrl-btn" onclick="changeDual('cur-etere', 1)">+</button>
+                </div>
+                <div class="dual-value">
+                    <label>Sanità Mentale</label>
+                    <input type="number" id="max-sanita" value="100">
+                    <button class="dual-ctrl-btn" onclick="changeDual('cur-sanita', -5)">-</button>
+                    <input type="number" id="cur-sanita" value="100">
+                    <button class="dual-ctrl-btn" onclick="changeDual('cur-sanita', 5)">+</button>
+                </div>
+            </div>
+
+            <div class="sheet-section">
+                <h3>Risorse del Sopravvissuto</h3>
+                <div class="resources-grid">
+                    <div class="resource-card">
+                        <div class="title" style="color: #4caf50;">💪 Vigore</div>
+                        <input type="number" id="stat-vigore-fisso" value="10">
+                    </div>
+                    <div class="resource-card">
+                        <div class="title" style="color: #9c27b0;">✨ Determ.</div>
+                        <input type="number" id="stat-determinazione-ATT" value="0">
+                    </div>
+                    <div class="resource-card">
+                        <div class="title" style="color: #03a9f4;">🔮 Prot. Mag.</div>
+                        <input type="number" id="stat-prot-magica" value="0">
+                    </div>
+                    <div class="resource-card">
+                        <div class="title" style="color: #ff9800;">⏳ Affaticam.</div>
+                        <input type="number" id="stat-affaticamento-ATT" value="0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="sheet-section">
+                <h3>Backup Personaggio (Salvataggio Esterno)</h3>
+                <div class="target-info">Scarica i tuoi dati per non perderli o caricali da un vecchio file.</div>
+                <div class="backup-container">
+                    <button class="btn-backup btn-export" onclick="exportDataJSON()">📤 Esporta Dati</button>
+                    <button class="btn-backup btn-import" onclick="document.getElementById('import-file-input').click()">📥 Importa Dati</button>
+                    <input type="file" id="import-file-input" style="display: none;" accept=".json" onchange="importDataJSON(event)">
+                </div>
+            </div>
+        </div>
+
+        <div id="sub-skills" class="sub-content">
+            <div class="sheet-section">
+                <h3>Capacità del Personaggio</h3>
+                <div class="skills-list" id="skills-container-list"></div>
+            </div>
+        </div>
+
+        <div id="sub-inv" class="sub-content">
+            <div class="sheet-section">
+                <h3>Equipaggiamento Indossato & Arma</h3>
+                
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; background: #222; padding: 10px; border-radius: 6px; border: 1px solid #333; margin-bottom: 8px;">
+                    <div style="flex: 2; min-width: 180px;">
+                        <div style="font-size: 0.8em; color: #aaa; margin-bottom: 4px; font-weight: bold;">⚔️ Mano Principale (Arma)</div>
+                        <input type="text" id="eq-mano-p" placeholder="Es. Spada Lunga [P]" style="width: 100%; box-sizing: border-box;" oninput="saveData()">
+                    </div>
+                    <div style="flex: 1; min-width: 90px; background: #1c2833; padding: 6px; border-radius: 4px; text-align: center; margin: auto;">
+                        <div style="font-size: 0.75em; color: #aaa; font-weight: bold; margin-bottom: 2px; white-space: nowrap;">Velocità</div>
+                        <input type="number" id="eq-wp-vel" value="0" style="width: 100%; text-align: center; font-weight: bold; color: #0288d1; background: transparent; border: none; font-size: 1.2em;" oninput="saveData()">
+                    </div>
+                </div>
+
+                <div class="equip-row"><span class="equip-label">Mano Sec.</span><input type="text" id="eq-mano-s" placeholder="Scudo o Arma..."></div>
+                <div class="equip-row"><span class="equip-label">Cintura</span><input type="text" id="eq-cintura"></div>
+                <div class="equip-row"><span class="equip-label">Elmo</span><input type="text" id="eq-elmo"></div>
+                <div class="equip-row"><span class="equip-label">Armatura</span><input type="text" id="eq-armatura"></div>
+                <div class="equip-row"><span class="equip-label">Guanti</span><input type="text" id="eq-guanti"></div>
+                <div class="equip-row"><span class="equip-label">Stivali</span><input type="text" id="eq-stivali"></div>
+                <div class="equip-row"><span class="equip-label">Amuleto</span><input type="text" id="eq-amuleto"></div>
+                <div class="equip-row"><span class="equip-label">Anello 1</span><input type="text" id="eq-anello1"></div>
+                <div class="equip-row"><span class="equip-label">Anello 2</span><input type="text" id="eq-anello2"></div>
+            </div>
+
+            <div class="sheet-section">
+                <h3>Tasca Oggetti Leggeri & Monete (Automatico)</h3>
+                
+                <div style="display: flex; flex-wrap: wrap; gap: 15px; background: #151515; padding: 10px; border-radius: 6px; border: 1px solid #333;">
+                    <div style="flex: 1; min-width: 240px;">
+                        <div style="display: grid; grid-template-columns: 3fr 1fr; gap: 5px; margin-bottom: 5px; font-size: 0.8em; font-weight: bold; color: #aaa;">
+                            <div>Tipo Oggetto Leggero</div>
+                            <div style="text-align: center;">Quantità</div>
+                        </div>
+                        <div class="resist-row" style="grid-template-columns: 3fr 1fr; margin-bottom: 4px;">
+                            <div style="text-align: left; padding-left: 5px;">🩹 Bende</div>
+                            <input type="number" id="qty-bende" value="0" min="0" oninput="calcolaSlotConsumabili()">
+                        </div>
+                        <div class="resist-row" style="grid-template-columns: 3fr 1fr; margin-bottom: 4px;">
+                            <div style="text-align: left; padding-left: 5px;">🎇 Bengala</div>
+                            <input type="number" id="qty-bengala" value="0" min="0" oninput="calcolaSlotConsumabili()">
+                        </div>
+                        <div class="resist-row" style="grid-template-columns: 3fr 1fr; margin-bottom: 4px;">
+                            <div style="text-align: left; padding-left: 5px;">🕯️ Candele</div>
+                            <input type="number" id="qty-candele" value="0" min="0" oninput="calcolaSlotConsumabili()">
+                        </div>
+                        <div class="resist-row" style="grid-template-columns: 3fr 1fr; margin-bottom: 4px;">
+                            <div style="text-align: left; padding-left: 5px;">🗝️ Grimaldelli</div>
+                            <input type="number" id="qty-grimaldelli" value="0" min="0" oninput="calcolaSlotConsumabili()">
+                        </div>
+                        <div class="resist-row" style="grid-template-columns: 3fr 1fr; margin-bottom: 4px;">
+                            <div style="text-align: left; padding-left: 5px;">📿 Ingred. Rituali</div>
+                            <input type="number" id="qty-rituali" value="0" min="0" oninput="calcolaSlotConsumabili()">
+                        </div>
+                        <div class="resist-row" style="grid-template-columns: 3fr 1fr; margin-bottom: 4px;">
+                            <div style="text-align: left; padding-left: 5px;">🧪 Olio Lampada</div>
+                            <input type="number" id="qty-olio" value="0" min="0" oninput="calcolaSlotConsumabili()">
+                        </div>
+                        <div class="resist-row" style="grid-template-columns: 3fr 1fr; margin-bottom: 4px;">
+                            <div style="text-align: left; padding-left: 5px;">🍞 Razioni</div>
+                            <input type="number" id="qty-razioni" value="0" min="0" oninput="calcolaSlotConsumabili()">
+                        </div>
+                        <div class="resist-row" style="grid-template-columns: 3fr 1fr; margin-bottom: 4px;">
+                            <div style="text-align: left; padding-left: 5px;">🔥 Torce</div>
+                            <input type="number" id="qty-torce" value="0" min="0" oninput="calcolaSlotConsumabili()">
+                        </div>
+                        <div class="resist-row" style="grid-template-columns: 3fr 1fr; margin-bottom: 4px;">
+                            <div style="text-align: left; padding-left: 5px;">🧪 Pozioni Alchemiche</div>
+                            <input type="number" id="qty-pozioni" value="0" min="0" oninput="calcolaSlotConsumabili()">
+                        </div>
+                        <div class="resist-row" style="grid-template-columns: 3fr 1fr; margin-bottom: 4px;">
+                            <div style="text-align: left; padding-left: 5px;">🛠️ Mat. Creazione</div>
+                            <input type="number" id="qty-materiali" value="0" min="0" oninput="calcolaSlotConsumabili()">
+                        </div>
+                        <div class="resist-row" style="grid-template-columns: 3fr 1fr; margin-bottom: 4px;">
+                            <div style="text-align: left; padding-left: 5px;">🍳 Ing. Cucina</div>
+                            <input type="number" id="qty-cucina" value="0" min="0" oninput="calcolaSlotConsumabili()">
+                        </div>
+                        <div class="resist-row" style="grid-template-columns: 3fr 1fr; margin-bottom: 4px;">
+                            <div style="text-align: left; padding-left: 5px;">💎 Frammenti</div>
+                            <input type="number" id="qty-frammenti" value="0" min="0" oninput="calcolaSlotConsumabili()">
+                        </div>
+                        <div class="resist-row" style="grid-template-columns: 3fr 1fr; margin-bottom: 4px;">
+                            <div style="text-align: left; padding-left: 5px;">🔮 Cristalli Sintonia</div>
+                            <input type="number" id="qty-cristalli" value="0" min="0" oninput="calcolaSlotConsumabili()">
+                        </div>
+                        <div class="resist-row" style="grid-template-columns: 3fr 1fr; margin-bottom: 4px;">
+                            <div style="text-align: left; padding-left: 5px;">💍 Anelli (Scorta)</div>
+                            <input type="number" id="qty-anelli" value="0" min="0" oninput="calcolaSlotConsumabili()">
+                        </div>
+                        <div class="resist-row" style="grid-template-columns: 3fr 1fr; margin-bottom: 4px;">
+                            <div style="text-align: left; padding-left: 5px;">📿 Amuleti (Scorta)</div>
+                            <input type="number" id="qty-amuleti" value="0" min="0" oninput="calcolaSlotConsumabili()">
+                        </div>
+                    </div>
+                    <div style="flex: 0 0 100px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 10px; background: #1c2833; border-radius: 6px; min-width: 90px; margin: auto;">
+                        <div style="font-size: 0.75em; font-weight: bold; color: #aaa; text-align: center; margin-bottom: 5px; white-space: nowrap;">Slot Leggeri</div>
+                        <div id="slot-leggeri-totale" style="font-size: 2em; font-weight: bold; color: #0288d1; line-height: 1;">0</div>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 15px; background: #1a1a1a; padding: 10px; border-radius: 6px; border: 1px solid #333; margin-top: 8px;">
+                    <div style="flex: 1; min-width: 240px; display: grid; grid-template-columns: 3fr 1fr; align-items: center;">
+                        <div style="text-align: left; padding-left: 5px; font-weight: bold;">🪙 Monete & Gemme</div>
+                        <input type="number" id="qty-monete" value="0" min="0" oninput="calcolaSlotConsumabili()">
+                    </div>
+                    <div style="flex: 0 0 100px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 5px; background: #1c2833; border-radius: 6px; min-width: 90px; margin: auto;">
+                        <div style="font-size: 0.75em; font-weight: bold; color: #aaa; text-align: center; margin-bottom: 5px; white-space: nowrap;">Slot Monete</div>
+                        <div id="slot-monete" style="font-size: 1.5em; font-weight: bold; color: #0288d1; line-height: 1;">0</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 10px; background: #222; padding: 8px; border-radius: 6px; font-weight: bold; text-align: center; font-size: 0.9em; border: 1px dashed #444;">
+                    Slot Totali Occupati: <span id="inv-slot-occupati" style="color:#4caf50;">0</span> / <span id="inv-slot-massimi">10</span>
+                </div>
+            </div>
+
+            <div class="sheet-section">
+                <h3>Attrezzatura Trasportata</h3>
+                <div class="slots-container" id="base-slots"></div>
+            </div>
+
+            <div class="sheet-section" style="margin-top: 15px;">
+                <h3>Note Inventario</h3>
+                <div class="col">
+                    <textarea id="note-inventario" placeholder="Annota qui dettagli sulle armi, bonus degli anelli, cariche residue dei grimaldelli..." style="height: 100px;"></textarea>
+                </div>
+            </div>
+
+            <div class="toggle-box" onclick="toggleInventorySection('backpack-block', 'chk-bp')">
+                <input type="checkbox" id="chk-bp"> 🎒 Zaino Acquistato (+20 Slot)
+            </div>
+            <div class="sheet-section" id="backpack-block" style="display:none;">
+                <div class="slots-container" id="backpack-slots"></div>
+            </div>
+
+            <div class="toggle-box" onclick="toggleInventorySection('sacca1-block', 'chk-s1')">
+                <input type="checkbox" id="chk-s1"> 👝 Sacca 1 (+5 Slot)
+            </div>
+            <div class="sheet-section" id="sacca1-block" style="display:none;">
+                <div class="slots-container" id="s1-slots"></div>
+            </div>
+
+            <div class="toggle-box" onclick="toggleInventorySection('sacca2-block', 'chk-s2')">
+                <input type="checkbox" id="chk-s2"> 👝 Sacca 2 (+5 Slot)
+            </div>
+            <div class="sheet-section" id="sacca2-block" style="display:none;">
+                <div class="slots-container" id="s2-slots"></div>
+            </div>
+
+            <div class="toggle-box" onclick="toggleInventorySection('sacca3-block', 'chk-s3')">
+                <input type="checkbox" id="chk-s3"> 👝 Sacca 3 (+5 Slot)
+            </div>
+            <div class="sheet-section" id="sacca3-block" style="display:none;">
+                <div class="slots-container" id="s3-slots"></div>
+            </div>
+        </div>
+
+        <div id="sub-res" class="sub-content">
+            <div class="sheet-section">
+                <h3>Vulnerabilità & Resistenze ai Danni</h3>
+                <div class="resist-row header"><div>Tipo Danno</div><div>Imm</div><div>Vul</div><div>Res</div><div>Rip</div></div>
+                <div id="resistances-target"></div>
+            </div>
+        </div>
+
+        <div id="sub-dung" class="sub-content">
+            <div class="sheet-section">
+                <h3>Registro Avanzamento & PE</h3>
+                <div class="xp-header-box">
+                    <div id="xp-lvl-tag" class="xp-level-display">Livello 1</div>
+                    <div id="xp-txt-tag" class="xp-text-display">0 / 1000 PE</div>
+                </div>
+                <div class="xp-progress-bg">
+                    <div id="xp-progress-bar" class="xp-progress-bar"></div>
+                </div>
+                
+                <div style="font-size:0.7em; color:#aaa; font-weight:bold; text-transform:uppercase; margin-bottom:4px;">Aggiungi Imprese Svolte:</div>
+                <div class="xp-grid-buttons">
+                    <button class="xp-btn" onclick="addExperience(10)">🚪 Scasso Porta/Contenitore <span>+10</span></button>
+                    <button class="xp-btn" onclick="addExperience(10)">⚙️ Disinnesco Trappola <span>+10</span></button>
+                    <button class="xp-btn" onclick="addExperience(10)">📖 Primo Libro del Sapere <span>+10</span></button>
+                    <button class="xp-btn" onclick="addExperience(50)">🏰 Nuovo Dominio Visitato <span>+50</span></button>
+                    <button class="xp-btn" onclick="addExperience(50)">💀 Incontro Sconfitto <span>+50</span></button>
+                    <button class="xp-btn" onclick="addExperience(200)">👁️ Sorvegliante Abbattuto <span>+200</span></button>
+                </div>
+                
+                <input type="hidden" id="internal-xp-value" value="0">
+                <input type="hidden" id="internal-level-value" value="1">
+
+                <div style="margin-top: 8px; text-align: right;">
+                    <button onclick="resetExperienceTracker()" style="background:transparent; border:none; color:#555; font-size:0.75em; cursor:pointer; text-decoration:underline; font-weight:bold;">Resetta Livello e PE</button>
+                </div>
+            </div>
+
+            <div class="sheet-section">
+                <h3>Parametri Esplorazione</h3>
+                <div class="grid" style="margin-bottom:10px;">
+                    <div class="col">
+                        <label>Dado Tensione</label>
+                        <select id="dg-tensione"><option>D10</option><option>D8</option><option>D6</option><option>D4</option></select>
+                    </div>
+                    <div class="col">
+                        <label>Dado Tana / Uscita</label>
+                        <select id="dg-tana"><option>D10</option><option>D8</option><option>D6</option><option>D4</option></select>
+                    </div>
+                </div>
+                
+                <label>Fonte di Luce</label>
+                <div class="light-tracker">
+                    <div class="light-row" id="light-row-1"></div>
+                    <div class="light-row" id="light-row-2"></div>
+                </div>
+            </div>
+
+            <div class="sheet-section">
+                <h3>Eventi & Note Campagna</h3>
+                <div class="col" style="margin-bottom: 8px;">
+                    <label>Eventi Oscurità Crescente Attivi</label>
+                    <textarea id="note-oscurita" placeholder="Annota gli eventi attivi della stanza..."></textarea>
+                </div>
+                <div class="col" style="margin-bottom: 8px;">
+                    <label>Influenza del Sorvegliante</label>
+                    <textarea id="note-sorvegliante" placeholder="Note sul Sorvegliante del livello..."></textarea>
+                </div>
+                <div class="col">
+                    <label>Note Generali</label>
+                    <textarea id="note-generali" placeholder="Appunti liberi..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== ACCAMPAMENTO ===================== -->
+        <div id="sub-camp" class="sub-content">
+
+            <!-- RIPRENDERE FIATO -->
+            <div class="sheet-section" style="border: 1px solid #4a3a1a;">
+                <h3 style="color:#ffb703;">💨 Riprendere Fiato <span style="font-size:0.75em; color:#888; font-weight:normal;">(Riposo Breve)</span></h3>
+                <div style="font-size:0.8em; color:#aaa; margin-bottom:10px; line-height:1.5;">
+                    Recuperi <strong style="color:#4caf50;">D10+2 Robustezza</strong>, <strong style="color:#4caf50;">1 Salute</strong>, riduci <strong style="color:#ff9800;">Affaticamento di 2</strong>.<br>
+                    <span style="color:#ef5350;">−5 Fonte di Luce · Dado Tensione scende di uno stadio.</span>
+                </div>
+                <button class="action-trigger btn-roll" style="background:#7b5e00; margin-bottom:0;" onclick="riprendereFiato()">💨 Riprendere Fiato</button>
+                <div id="respiro-result" style="display:none; margin-top:10px; padding:10px; border-radius:6px; background:#1a1a0a; border-left:4px solid #ffb703; font-size:0.9em; line-height:1.6;"></div>
+            </div>
+
+            <!-- ALLESTIRE ACCAMPAMENTO -->
+            <div class="sheet-section" style="border: 1px solid #3a1a1a;">
+                <h3 style="color:#d4a373;">⛺ Allestire l'Accampamento <span style="font-size:0.75em; color:#888; font-weight:normal;">(Riposo Lungo)</span></h3>
+
+                <!-- Risorse disponibili (sola lettura, sincronizzate) -->
+                <div style="background:#111; border:1px solid #2a2a2a; border-radius:6px; padding:8px; margin-bottom:12px;">
+                    <div style="font-size:0.7em; color:#aaa; font-weight:bold; text-transform:uppercase; margin-bottom:6px;">Risorse Disponibili (dalla scheda)</div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
+                        <div style="text-align:center; background:#1e1e1e; border-radius:5px; padding:6px;">
+                            <div style="font-size:0.65em; color:#aaa; margin-bottom:2px;">🛠️ Mat. Creazione</div>
+                            <div id="camp-mat-disp" style="font-size:1.3em; font-weight:bold; color:#0288d1;">0</div>
+                        </div>
+                        <div style="text-align:center; background:#1e1e1e; border-radius:5px; padding:6px;">
+                            <div style="font-size:0.65em; color:#aaa; margin-bottom:2px;">🍳 Ing. Cucina</div>
+                            <div id="camp-cucina-disp" style="font-size:1.3em; font-weight:bold; color:#4caf50;">0</div>
+                        </div>
+                        <div style="text-align:center; background:#1e1e1e; border-radius:5px; padding:6px;">
+                            <div style="font-size:0.65em; color:#aaa; margin-bottom:2px;">🍞 Razioni</div>
+                            <div id="camp-razioni-disp" style="font-size:1.3em; font-weight:bold; color:#ff9800;">0</div>
+                        </div>
+                        <div style="text-align:center; background:#1e1e1e; border-radius:5px; padding:6px;">
+                            <div style="font-size:0.65em; color:#aaa; margin-bottom:2px;">🩹 Bende</div>
+                            <div id="camp-bende-disp" style="font-size:1.3em; font-weight:bold; color:#ef5350;">0</div>
+                        </div>
+                        <div style="text-align:center; background:#1e1e1e; border-radius:5px; padding:6px;">
+                            <div style="font-size:0.65em; color:#aaa; margin-bottom:2px;">🔮 Cristalli</div>
+                            <div id="camp-cristalli-disp" style="font-size:1.3em; font-weight:bold; color:#9c27b0;">0</div>
+                        </div>
+                        <div style="text-align:center; background:#1e1e1e; border-radius:5px; padding:6px;">
+                            <div style="font-size:0.65em; color:#aaa; margin-bottom:2px;">⏳ Affaticam.</div>
+                            <div id="camp-fatica-disp" style="font-size:1.3em; font-weight:bold; color:#ff6b35;">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ATTIVITÀ -->
+                <div style="font-size:0.7em; color:#d4a373; font-weight:bold; text-transform:uppercase; margin-bottom:6px;">Attività da Svolgere</div>
+
+                <!-- Barricare -->
+                <div class="camp-activity" style="background:#151515; border:1px solid #2a2a2a; border-radius:6px; padding:8px; margin-bottom:6px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+                        <div style="font-size:0.85em; font-weight:bold;">🧱 Barricare</div>
+                        <div style="font-size:0.7em; color:#aaa;">1x Mat. → +5 Prova, +1 Fatica per unità</div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span style="font-size:0.75em; color:#aaa;">Materiali spesi:</span>
+                        <button class="dual-ctrl-btn" onclick="campChangeAct('barricare', -1)">-</button>
+                        <span id="act-barricare" style="font-weight:bold; min-width:20px; text-align:center;">0</span>
+                        <button class="dual-ctrl-btn" onclick="campChangeAct('barricare', 1)">+</button>
+                    </div>
+                </div>
+
+                <!-- Dormire -->
+                <div class="camp-activity" style="background:#151515; border:1px solid #2a2a2a; border-radius:6px; padding:8px; margin-bottom:6px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between;">
+                        <div style="font-size:0.85em; font-weight:bold;">😴 Dormire</div>
+                        <div style="font-size:0.7em; color:#aaa;">Solo con Barricare · −5 Fatica · +1 Salute · +2 Prova</div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px; margin-top:4px;">
+                        <label style="font-size:0.8em; display:flex; align-items:center; gap:6px; cursor:pointer;">
+                            <input type="checkbox" id="act-dormire" onchange="campRecalc()" style="accent-color:#d4a373; transform:scale(1.2);">
+                            Scegli di Dormire (nessun'altra attività eccetto Barricare)
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Blocco disabilitabile con Dormire: Cucinare + tutto il Craft -->
+                <div id="act-dormire-block-all">
+
+                <!-- Cucinare -->
+                <div class="camp-activity" style="background:#151515; border:1px solid #2a2a2a; border-radius:6px; padding:8px; margin-bottom:6px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+                        <div style="font-size:0.85em; font-weight:bold;">🍳 Cucinare</div>
+                        <div style="font-size:0.7em; color:#aaa;">1x Ing. → 1x Razione · +1 Fatica · −1 Prova</div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span style="font-size:0.75em; color:#aaa;">Ingredienti usati:</span>
+                        <button class="dual-ctrl-btn" onclick="campChangeAct('cucinare', -1)">-</button>
+                        <span id="act-cucinare" style="font-weight:bold; min-width:20px; text-align:center;">0</span>
+                        <button class="dual-ctrl-btn" onclick="campChangeAct('cucinare', 1)">+</button>
+                    </div>
+                </div>
+
+                <!-- Creare oggetti -->
+                <div id="act-dormire-block-craft">
+                    <div class="camp-activity" style="background:#151515; border:1px solid #2a2a2a; border-radius:6px; padding:8px; margin-bottom:6px;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+                            <div style="font-size:0.85em; font-weight:bold;">🗝️ Creare Grimaldelli</div>
+                            <div style="font-size:0.7em; color:#aaa;">1x Mat. → 1x Grimaldello · +1 Fatica · −2 Prova</div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="font-size:0.75em; color:#aaa;">Materiali spesi:</span>
+                            <button class="dual-ctrl-btn" onclick="campChangeAct('grimaldelli', -1)">-</button>
+                            <span id="act-grimaldelli" style="font-weight:bold; min-width:20px; text-align:center;">0</span>
+                            <button class="dual-ctrl-btn" onclick="campChangeAct('grimaldelli', 1)">+</button>
+                        </div>
+                    </div>
+
+                    <div class="camp-activity" style="background:#151515; border:1px solid #2a2a2a; border-radius:6px; padding:8px; margin-bottom:6px;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+                            <div style="font-size:0.85em; font-weight:bold;">🧪 Creare Olio per Lampada</div>
+                            <div style="font-size:0.7em; color:#aaa;">2x Mat. → 1x Olio · +1 Fatica · −2 Prova</div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="font-size:0.75em; color:#aaa;">Lotti (×2 Mat.):</span>
+                            <button class="dual-ctrl-btn" onclick="campChangeAct('olio', -1)">-</button>
+                            <span id="act-olio" style="font-weight:bold; min-width:20px; text-align:center;">0</span>
+                            <button class="dual-ctrl-btn" onclick="campChangeAct('olio', 1)">+</button>
+                        </div>
+                    </div>
+
+                    <div class="camp-activity" style="background:#151515; border:1px solid #2a2a2a; border-radius:6px; padding:8px; margin-bottom:6px;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+                            <div style="font-size:0.85em; font-weight:bold;">🔥 Creare Torce</div>
+                            <div style="font-size:0.7em; color:#aaa;">1x Mat. → 1x Torcia · +1 Fatica · −2 Prova</div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="font-size:0.75em; color:#aaa;">Materiali spesi:</span>
+                            <button class="dual-ctrl-btn" onclick="campChangeAct('torce', -1)">-</button>
+                            <span id="act-torce" style="font-weight:bold; min-width:20px; text-align:center;">0</span>
+                            <button class="dual-ctrl-btn" onclick="campChangeAct('torce', 1)">+</button>
+                        </div>
+                    </div>
+
+                    <div class="camp-activity" style="background:#151515; border:1px solid #2a2a2a; border-radius:6px; padding:8px; margin-bottom:6px;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+                            <div style="font-size:0.85em; font-weight:bold;">🩹 Creare Bende</div>
+                            <div style="font-size:0.7em; color:#aaa;">1x Mat. → 1x Benda · +1 Fatica · −1 Prova</div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="font-size:0.75em; color:#aaa;">Materiali spesi:</span>
+                            <button class="dual-ctrl-btn" onclick="campChangeAct('bende-craft', -1)">-</button>
+                            <span id="act-bende-craft" style="font-weight:bold; min-width:20px; text-align:center;">0</span>
+                            <button class="dual-ctrl-btn" onclick="campChangeAct('bende-craft', 1)">+</button>
+                        </div>
+                    </div>
+
+                    <div class="camp-activity" style="background:#151515; border:1px solid #2a2a2a; border-radius:6px; padding:8px; margin-bottom:6px;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+                            <div style="font-size:0.85em; font-weight:bold;">🔧 Riparare Equipaggiamento</div>
+                            <div style="font-size:0.7em; color:#aaa;">2x Mat. per pezzo · +2 Fatica · −2 Prova</div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="font-size:0.75em; color:#aaa;">Oggetti riparati:</span>
+                            <button class="dual-ctrl-btn" onclick="campChangeAct('riparare', -1)">-</button>
+                            <span id="act-riparare" style="font-weight:bold; min-width:20px; text-align:center;">0</span>
+                            <button class="dual-ctrl-btn" onclick="campChangeAct('riparare', 1)">+</button>
+                        </div>
+                    </div>
+
+                    <div class="camp-activity" style="background:#151515; border:1px solid #2a2a2a; border-radius:6px; padding:8px; margin-bottom:6px;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+                            <div style="font-size:0.85em; font-weight:bold;">🩺 Curare Condizioni</div>
+                            <div style="font-size:0.7em; color:#aaa;">1x Benda per condizione · +1 Fatica per condizione rimossa</div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="font-size:0.75em; color:#aaa;">Condizioni curate:</span>
+                            <button class="dual-ctrl-btn" onclick="campChangeAct('curare', -1)">-</button>
+                            <span id="act-curare" style="font-weight:bold; min-width:20px; text-align:center;">0</span>
+                            <button class="dual-ctrl-btn" onclick="campChangeAct('curare', 1)">+</button>
+                        </div>
+                    </div>
+
+                    <div class="camp-activity" style="background:#151515; border:1px solid #2a2a2a; border-radius:6px; padding:8px; margin-bottom:6px;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+                            <div style="font-size:0.85em; font-weight:bold;">🔮 Sintonizzarsi</div>
+                            <div style="font-size:0.7em; color:#aaa;">1x Cristallo per oggetto magico · +1 Fatica per oggetto</div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="font-size:0.75em; color:#aaa;">Oggetti magici:</span>
+                            <button class="dual-ctrl-btn" onclick="campChangeAct('sintonizzare', -1)">-</button>
+                            <span id="act-sintonizzare" style="font-weight:bold; min-width:20px; text-align:center;">0</span>
+                            <button class="dual-ctrl-btn" onclick="campChangeAct('sintonizzare', 1)">+</button>
+                        </div>
+                    </div>
+
+                    <div class="camp-activity" style="background:#151515; border:1px solid #333; border-radius:6px; padding:8px; margin-bottom:6px;">
+                        <div style="font-size:0.85em; font-weight:bold;">📿 Scambiare Amuleti di Maestria</div>
+                        <div style="font-size:0.75em; color:#888; margin-top:2px;">Nessun costo — scambia amuleti tra le opzioni disponibili senza penalità.</div>
+                    </div>
+
+                </div> <!-- fine act-dormire-block-craft -->
+                </div> <!-- fine act-dormire-block-all -->
+
+                <!-- Riepilogo costi -->
+                <div style="background:#0d1a0d; border:1px solid #1e5a1e; border-radius:6px; padding:10px; margin-top:8px; margin-bottom:10px;">
+                    <div style="font-size:0.7em; color:#4caf50; font-weight:bold; text-transform:uppercase; margin-bottom:6px;">Riepilogo Costi Attività</div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px; font-size:0.82em;">
+                        <div>🛠️ Mat. consumati: <strong id="camp-mat-cost" style="color:#0288d1;">0</strong></div>
+                        <div>🩹 Bende consumate: <strong id="camp-bend-cost" style="color:#ef5350;">0</strong></div>
+                        <div>🔮 Cristalli: <strong id="camp-crist-cost" style="color:#9c27b0;">0</strong></div>
+                        <div>🍳 Ing. Cucina: <strong id="camp-cucina-cost" style="color:#4caf50;">0</strong></div>
+                    </div>
+                    <div style="margin-top:6px; border-top:1px solid #1e5a1e; padding-top:6px; display:flex; justify-content:space-between; align-items:center;">
+                        <div style="font-size:0.85em;">⏳ Affaticamento aggiunto: <strong id="camp-fatica-cost" style="color:#ff6b35; font-size:1.1em;">0</strong></div>
+                        <div style="font-size:0.85em;">🎲 Modificatore Prova: <strong id="camp-prova-mod" style="color:#ffb703; font-size:1.1em;">+0</strong></div>
+                    </div>
+                    <!-- Razione richiesta -->
+                    <div id="camp-razione-banner" style="margin-top:8px; border-top:1px solid #1e5a1e; padding-top:8px; display:flex; align-items:center; gap:8px; font-size:0.82em;">
+                        <span id="camp-razione-icon" style="font-size:1.2em;">🍞</span>
+                        <div>
+                            <strong id="camp-razione-label" style="color:#ff9800;">1x Razione richiesta per il riposo</strong><br>
+                            <span id="camp-razione-sub" style="color:#aaa; font-size:0.9em;">Senza razione tutti i benefici sono dimezzati</span>
+                        </div>
+                        <span id="camp-razione-status" style="margin-left:auto; font-size:1.3em;">⚠️</span>
+                    </div>
+                </div>
+
+                <!-- Prova Accampamento -->
+                <div style="background:#1a0d0d; border:1px solid #5a1e1e; border-radius:6px; padding:10px; margin-bottom:8px;">
+                    <div style="font-size:0.7em; color:#ef5350; font-weight:bold; text-transform:uppercase; margin-bottom:4px;">Prova dell'Accampamento</div>
+                    <div style="font-size:0.78em; color:#aaa; margin-bottom:8px;">
+                        Tira D20 — servono <strong style="color:#fff;">12+</strong> (modificato dalle attività) per riposare in sicurezza.<br>
+                        Serve <strong>1x Razione</strong> — senza razione i benefici sono dimezzati.
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                        <span style="font-size:0.8em; color:#aaa;">Soglia effettiva:</span>
+                        <strong id="camp-soglia-display" style="font-size:1.2em; color:#ffb703;">12</strong>
+                        <span style="font-size:0.75em; color:#555;">(base 12, modificata dalle attività)</span>
+                    </div>
+                    <button class="action-trigger btn-roll" style="margin-bottom:0;" onclick="eseguiProvaAccampamento()">⛺ Esegui Prova & Concludi Accampamento</button>
+                </div>
+
+                <!-- Risultato -->
+                <div id="camp-result" style="display:none; margin-top:10px; padding:12px; border-radius:8px; background:#111; font-size:0.9em; line-height:1.7;"></div>
+
+            </div>
+        </div>
+        <!-- ===================== FINE ACCAMPAMENTO ===================== -->
+
+    </div>
+
+    <div id="tab-dice" class="tab-content">
+        <div class="sheet-section">
+            <h3>Test di Capacità della Scheda</h3>
+            
+            <div class="col" style="margin-bottom: 12px;">
+                <label for="dice-select-skill">Seleziona Capacità / Caratteristica</label>
+                <select id="dice-select-skill" style="width: 100%;" onchange="updateDiceTabTarget()"></select>
+            </div>
+
+            <div style="margin-bottom: 12px; display: flex; flex-direction: column; gap: 10px;">
+                <div class="col">
+                    <label for="dice-modifier-type">Condizione Prova</label>
+                    <select id="dice-modifier-type">
+                        <option value="normal">Normale</option>
+                        <option value="advantage">Vantaggio (Roll & Flip: tieni il minore)</option>
+                        <option value="disadvantage">Svantaggio (Roll & Flip: tieni il maggiore)</option>
+                    </select>
+                </div>
+                <div class="col">
+                    <label for="dice-difficulty">Tabella Difficoltà (D8)</label>
+                    <select id="dice-difficulty" onchange="updateDiceTabTarget()">
+                        <option value="30">1 - Gioco da ragazzi (+30%)</option>
+                        <option value="20">2 - Senza sforzo (+20%)</option>
+                        <option value="10">3 - Facile (+10%)</option>
+                        <option value="0" selected>4-5 - Normale (+0%)</option>
+                        <option value="-10">6 - Impegnativo (-10%)</option>
+                        <option value="-20">7 - Difficile (-20%)</option>
+                        <option value="-30">8 - Impossibile (-30%)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="action-trigger btn-roll" onclick="executeGenericSkillRoll()">Effettua il Test</button>
+        </div>
+
+        <div class="sheet-section" id="dice-results-display" style="display: none; background: #151515; text-align: center;">
+            <h4 style="margin: 0 0 8px 0; color: #d4a373; font-size: 0.85em; text-transform: uppercase;">Risultato d100</h4>
+            <div style="display: flex; justify-content: center; gap: 15px; margin-bottom: 10px;">
+                <div id="gen-die-1-box" style="text-align: center;">
+                    <div id="gen-die-1-lbl" style="font-size: 0.65em; color: #aaa; text-transform: uppercase; margin-bottom: 2px;">Tiro Base</div>
+                    <div id="gen-die-1" class="die" style="min-width: 60px;">-</div>
+                </div>
+                <div id="gen-die-2-box" style="text-align: center; display: none;">
+                    <div style="font-size: 0.65em; color: #aaa; text-transform: uppercase; margin-bottom: 2px;">Invertito</div>
+                    <div id="gen-die-2" class="die" style="min-width: 60px;">-</div>
+                </div>
+            </div>
+            <div id="gen-roll-target-info" class="target-info" style="font-size: 0.9em; margin-bottom: 8px;"></div>
+            <div id="gen-roll-outcome" style="padding: 10px; border-radius: 6px; font-weight: bold; font-size: 1.1em;"></div>
+        </div>
+
+        <div class="sheet-section" style="margin-top: 15px;">
+            <h3>Lancio Dadi Classici (Tabelle / Danni)</h3>
+            <div class="dice-grid">
+                <button onclick="rollClassicDie(4)">🎲 D4</button>
+                <button onclick="rollClassicDie(6)">🎲 D6</button>
+                <button onclick="rollClassicDie(8)">🎲 D8</button>
+                <button onclick="rollClassicDie(10)">🎲 D10</button>
+                <button onclick="rollClassicDie(12)">🎲 D12</button>
+                <button onclick="rollClassicDie(20)">🎲 D20</button>
+            </div>
+            <div style="margin-top: 10px;">
+                <button class="action-trigger" style="background-color: #0288d1; margin-bottom: 0;" onclick="rollClassicDie(100)">🎲 Tira D100 Libero</button>
+            </div>
+        </div>
+
+        <div class="sheet-section" id="classic-dice-display" style="display: none; background: #111; text-align: center; border-left: 4px solid #0288d1;">
+            <div style="font-size: 0.8em; color: #aaa; text-transform: uppercase;" id="classic-die-title">Risultato Lancio</div>
+            <div id="classic-die-result" style="font-size: 2.2em; font-weight: bold; color: #ffb703; margin: 5px 0;">-</div>
+        </div>
+    </div>
+
+    <div class="app-footer">
+        KER NETHALAS COMPANION • release v1.4.1
+    </div>
+</div>
+
+<script>
+    let pngAttacca = true; 
+    let difesaSelezionataPng = 'arma'; 
+    
+    let idLama = "", idAsta = "", idContundenti = "", idDisarmato = "", idSchivata = "";
+
+    const listaCapacita = ["Acrobatica", "Atletica", "Schivata", "Percezione", "Ragionamento", "Rovistare", "Furtività", "Furto", "Medicina", "Armi a Lama", "Armi ad Asta", "Armi Contundenti", "Combattimento Disarmato"];
+    const tipiDanno = ["Acido", "Arcano", "Contundente", "Freddo", "Fuoco", "Forza", "Sacro", "Infernale", "Fulmine", "Necrotico", "Perforante", "Veleno", "Psichico", "Tagliente"];
+
+    const mosseGiocatore = {
+        1: "Il tuo prossimo attacco riceve un +10 aggiuntivo alla Prova di Combattimento.",
+        2: "Riduci l’Armatura del tuo avversario di -1 in una Zona Bersaglio determinata casualmente fino alla fine del combattimento.",
+        3: "Il tuo avversario subisce la condizione Sanguinamento (1).",
+        4: "Sei Immune a tutte le condizioni fino al tuo prossimo turno, incluse quelle di cui stai attualmente soffrendo.",
+        5: "Il tuo avversario subisce immediatamente 1 danno Perforante che ignora l’Armatura.",
+        6: "Aggiungi +D6 alla tua Riserva Danni per il tuo prossimo attacco.",
+        7: "Ottieni Vantaggio sul tuo prossimo attacco.",
+        8: "Spingi il tuo vantaggio, riducendo la prossima Prova Difensiva del tuo avversario di -20.",
+        9: "Prendi un attimo di respiro dopo haber respinto l’attacco del tuo avversario. Recupera 2 Robustezza.",
+        10: "Il tuo prossimo attacco non subisce il consueto Svantaggio alla tua Capacità di attacco quando miri a una parte del corpo specifica."
+    };
+
+    const mosseMostroPng = {
+        1: "Il prossimo attacco della creatura riceve un +10 aggiuntivo alla sua Capacità di Combattimento. Se è un’azione magica, la Protezione Magica del PG è ridotta di -10 fino al prossimo turno della creatura.",
+        2: "Riduci l’Armatura del PG di -1 in una Zona Bersaglio determinata casualmente fino alla fine del combattimento.",
+        3: "Il PG subisce la condizione Sanguinamento (1).",
+        4: "La creatura rimuove tutte le condizioni negative di cui sta attualmente soffrendo, se presenti.",
+        5: "Il PG subisce 1 danno Perforante che ignora l’Armatura.",
+        6: "La prossima Azione che infligge danno della creatura riceve +D6 danni alla sua Riserva Danni. Se non è un’Azione che infligge danno, la Protezione Magica del PG è ridotta di -10 fino al prossimo turno della creatura.",
+        7: "La creatura ottiene Vantaggio sul suo prossimo attacco. Se l’attacco è Magico, il PG tira la sua Protezione Magica con Svantaggio.",
+        8: "La prossima Prova di Schivata, Parata o Protezione Magica del PG è ridotta di -20.",
+        9: "La creatura recupera D4 Salute.",
+        10: "La creatura ottiene immediatamente un Crypto / nuovo turno."
+    };
+
+    window.onload = function() {
+        const skCont = document.getElementById('skills-container-list');
+        listaCapacita.forEach((sk, idx) => {
+            const currentId = `sk-val-${idx}`;
+            if(sk === "Armi a Lama") idLama = currentId;
+            if(sk === "Armi ad Asta") idAsta = currentId;
+            if(sk === "Armi Contundenti") idContundenti = currentId;
+            if(sk === "Combattimento Disarmato") idDisarmato = currentId;
+            if(sk === "Schivata") idSchivata = currentId;
+
+            skCont.innerHTML += `
+                <div class="skill-item">
+                    <div class="skill-left">
+                        <input type="checkbox" id="sk-chk-${idx}">
+                        <label>${sk}</label>
+                    </div>
+                    <input type="number" id="${currentId}" value="10" onchange="updateCombatLabels()">
+                </div>`;
+        });
+
+        const resCont = document.getElementById('resistances-target');
+        tipiDanno.forEach((danno, idx) => {
+            resCont.innerHTML += `
+                <div class="resist-row">
+                    <div>${danno}</div>
+                    <input type="checkbox" id="res-imm-${idx}">
+                    <input type="checkbox" id="res-vul-${idx}">
+                    <input type="checkbox" id="res-res-${idx}">
+                    <input type="checkbox" id="res-rip-${idx}" class="chk-rip">
+                </div>`;
+        });
+
+        const row1 = document.getElementById('light-row-1');
+        const row2 = document.getElementById('light-row-2');
+        for (let i = 1; i <= 10; i++) row1.innerHTML += `<input type="checkbox" id="light-box-${i}" class="light-box">`;
+        for (let i = 11; i <= 20; i++) row2.innerHTML += `<input type="checkbox" id="light-box-${i}" class="light-box">`;
+
+        generateSlots('base-slots', 10, 1, 'slot-base');
+        generateSlots('backpack-slots', 20, 11, 'slot-bp');
+        generateSlots('s1-slots', 5, 31, 'slot-s1');
+        generateSlots('s2-slots', 5, 36, 'slot-s2');
+        generateSlots('s3-slots', 5, 41, 'slot-s3');
+
+        loadData();
+        syncToCombat();
+        updateCombatLabels();
+        calcolaSlotConsumabili(); 
+        setupAutoSave();
+        populateDiceTabSkills();
+        updateXpUI();
+    };
+
+    function generateSlots(targetId, count, startNum, prefix) {
+        const target = document.getElementById(targetId);
+        for(let i=0; i<count; i++) {
+            target.innerHTML += `<input type="text" id="${prefix}-${i}" placeholder="Slot ${startNum + i}">`;
+        }
+    }
+
+    function switchTab(tabName) {
+        document.getElementById('tab-combat').classList.remove('active');
+        document.getElementById('tab-sheet').classList.remove('active');
+        document.getElementById('tab-dice').classList.remove('active');
+        document.getElementById('tab-combat-btn').classList.remove('active');
+        document.getElementById('tab-sheet-btn').classList.remove('active');
+        document.getElementById('tab-dice-btn').classList.remove('active');
+        
+        document.getElementById('tab-' + tabName).classList.add('active');
+        document.getElementById('tab-' + tabName + '-btn').classList.add('active');
+        
+        if(tabName === 'combat') { updateCombatLabels(); }
+        if(tabName === 'dice') { updateDiceTabTarget(); }
+    }
+
+    function switchSubTab(subName) {
+        document.querySelectorAll('.sub-content').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('sub-' + subName).classList.add('active');
+        document.getElementById('sub-' + subName + '-btn').classList.add('active');
+        if (subName === 'camp') { campRefreshDisplay(); campRecalc(); }
+    }
+
+    function changeDual(id, amount) {
+        const el = document.getElementById(id);
+        let val = parseInt(el.value) || 0;
+        el.value = Math.max(0, val + amount);
+        saveData();
+    }
+
+    function modifyCombatRobustezza(amount) {
+        const combatEl = document.getElementById('png-hp');
+        let val = parseInt(combatEl.innerText) || 0;
+        let nuovoVal = Math.max(0, val + amount);
+        combatEl.innerText = nuovoVal;
+        document.getElementById('cur-robustezza').value = nuovoVal;
+        saveData();
+    }
+
+    function syncToCombat() {
+        const val = document.getElementById('cur-robustezza').value;
+        const pngHp = document.getElementById('png-hp');
+        if(pngHp) pngHp.innerText = Math.max(0, val);
+    }
+
+    function syncRobustezzaFromMax() {
+        const maxVal = document.getElementById('max-robustezza').value;
+        document.getElementById('cur-robustezza').value = maxVal;
+        syncToCombat();
+        saveData();
+    }
+
+    function changeTracker(id, amount) {
+        const element = document.getElementById(id);
+        let current = parseInt(element.innerText) || 0;
+        element.innerText = Math.max(0, current + amount);
+    }
+
+    function toggleInventorySection(blockId, checkboxId) {
+        const block = document.getElementById(blockId);
+        const chk = document.getElementById(checkboxId);
+        if(block && chk) {
+            block.style.display = chk.checked ? "grid" : "none";
+        }
+        calcolaSlotConsumabili();
+        saveData();
+    }
+
+    function updateCombatLabels() {
+        const valLama = document.getElementById(idLama) ? document.getElementById(idLama).value : 10;
+        const valAsta = document.getElementById(idAsta) ? document.getElementById(idAsta).value : 10;
+        const valCont = document.getElementById(idContundenti) ? document.getElementById(idContundenti).value : 10;
+        const valDis = document.getElementById(idDisarmato) ? document.getElementById(idDisarmato).value : 10;
+        const valSchivata = document.getElementById(idSchivata) ? document.getElementById(idSchivata).value : 10;
+
+        const optLama = document.getElementById('opt-val-lama');
+        const optAsta = document.getElementById('opt-val-asta');
+        const optCont = document.getElementById('opt-val-cont');
+        const optDis = document.getElementById('opt-val-dis');
+
+        if(optLama) optLama.innerText = valLama;
+        if(optAsta) optAsta.innerText = valAsta;
+        if(optCont) optCont.innerText = valCont;
+        if(optDis) optDis.innerText = valDis;
+
+        const selectorStyle = document.getElementById('combat-weapon-style');
+        if(selectorStyle){
+            const stileSelezionato = selectorStyle.value;
+            let attualeValArma = valLama;
+            if(stileSelezionato === "Armi ad Asta") attualeValArma = valAsta;
+            if(stileSelezionato === "Armi Contundenti") attualeValArma = valCont;
+            if(stileSelezionato === "Combattimento Disarmato") attualeValArma = valDis;
+
+            const lblArma = document.getElementById('lbl-val-arma');
+            const lblSchivata = document.getElementById('lbl-val-schivata');
+            if(lblArma) lblArma.innerText = attualeValArma;
+            if(lblSchivata) lblSchivata.innerText = valSchivata;
+        }
+    }
+
+    function calcolaSlotConsumabili() {
+        const tipiLeggeri = ['bende', 'bengala', 'candele', 'grimaldelli', 'rituali', 'olio', 'razioni', 'torce', 'pozioni', 'materiali', 'cucina', 'frammenti', 'cristalli', 'anelli', 'amuleti'];
+        let pezziLeggeriTotali = 0;
+
+        tipiLeggeri.forEach(tipo => {
+            const element = document.getElementById(`qty-${tipo}`);
+            if (element) {
+                const qty = Math.max(0, parseInt(element.value) || 0);
+                pezziLeggeriTotali += qty;
+            }
+        });
+
+        const slotLeggeriTotali = Math.ceil(pezziLeggeriTotali / 10);
+        const labelLeggeri = document.getElementById('slot-leggeri-totale');
+        if (labelLeggeri) labelLeggeri.innerText = slotLeggeriTotali;
+
+        const qtyMonete = Math.max(0, parseInt(document.getElementById('qty-monete').value) || 0);
+        const slotMonete = Math.ceil(qtyMonete / 100);
+        const labelMonete = document.getElementById('slot-monete');
+        if (labelMonete) labelMonete.innerText = slotMonete;
+
+        const slotDaBloccare = slotLeggeriTotali + slotMonete;
+
+        const slotBaseInput = document.querySelectorAll('#base-slots input[type="text"]');
+        
+        if (slotBaseInput.length > 0) {
+            slotBaseInput.forEach(input => {
+                input.disabled = false;
+                input.style.backgroundColor = "";
+                input.style.borderColor = "";
+                input.style.color = "";
+                if (input.value === "🔒 OCCUPATO DA TASCA") {
+                    input.value = "";
+                }
+            });
+
+            for (let i = 0; i < slotDaBloccare; i++) {
+                const indexDaBloccare = slotBaseInput.length - 1 - i;
+                if (indexDaBloccare >= 0) {
+                    const inputBloccato = slotBaseInput[indexDaBloccare];
+                    inputBloccato.disabled = true;
+                    inputBloccato.value = "🔒 OCCUPATO DA TASCA";
+                    inputBloccato.style.backgroundColor = "#221111"; 
+                    inputBloccato.style.borderColor = "#552222";
+                    inputBloccato.style.color = "#885555";
+                }
+            }
+        }
+
+        let slotMassimi = 10;
+        if (document.getElementById('chk-bp').checked) slotMassimi += 20;
+        if (document.getElementById('chk-s1').checked) slotMassimi += 5;
+        if (document.getElementById('chk-s2').checked) slotMassimi += 5;
+        if (document.getElementById('chk-s3').checked) slotMassimi += 5;
+        document.getElementById('inv-slot-massimi').innerText = slotMassimi;
+
+        let slotGrigliaTotali = 0;
+        const tuttiGliSlotInput = document.querySelectorAll('.slots-container input[type="text"]');
+        
+        tuttiGliSlotInput.forEach(input => {
+            const parentBlock = input.closest('.sheet-section');
+            if (parentBlock && parentBlock.style.display !== 'none' && !input.disabled) {
+                const testo = input.value.trim().toUpperCase();
+                if (testo !== "") {
+                    if (testo.includes('[P]') || testo.includes('(P)')) {
+                        slotGrigliaTotali += 2;
+                    } else {
+                        slotGrigliaTotali += 1;
+                    }
+                }
+            }
+        });
+
+        const totaleOccupati = slotDaBloccare + slotGrigliaTotali;
+        const labelOccupati = document.getElementById('inv-slot-occupati');
+        if (labelOccupati) {
+            labelOccupati.innerText = totaleOccupati;
+            if (totaleOccupati > slotMassimi) {
+                labelOccupati.style.color = "#ef5350";
+            } else {
+                labelOccupati.style.color = "#4caf50";
+            }
+        }
+    }
+
+    function setPngDefense(type) {
+        difesaSelezionataPng = type;
+        document.getElementById('btn-def-arma').className = type === 'arma' ? 'def-btn selected' : 'def-btn';
+        document.getElementById('btn-def-schivata').className = type === 'schivata' ? 'def-btn selected' : 'def-btn';
+    }
+
+    function getValoreCapacitaAttaccoAttuale() {
+        const stile = document.getElementById('combat-weapon-style').value;
+        if (stile === "Armi a Lama") return parseInt(document.getElementById(idLama).value) || 10;
+        if (stile === "Armi ad Asta") return parseInt(document.getElementById(idAsta).value) || 10;
+        if (stile === "Armi Contundenti") return parseInt(document.getElementById(idContundenti).value) || 10;
+        if (stile === "Combattimento Disarmato") return parseInt(document.getElementById(idDisarmato).value) || 10;
+        return 10;
+    }
+
+    function determinatZonaBersaglio(anatomy, rollD20) {
+        switch(anatomy) {
+            case 'umanoide':
+                if(rollD20 <= 3) return `Gamba Destra [${rollD20}]`;
+                if(rollD20 <= 6) return `Gamba Sinistra [${rollD20}]`;
+                if(rollD20 <= 9) return `Addome [${rollD20}]`;
+                if(rollD20 <= 12) return `Petto [${rollD20}]`;
+                if(rollD20 <= 15) return `Braccio Sinistro [${rollD20}]`;
+                if(rollD20 <= 18) return `Braccio Destro [${rollD20}]`;
+                return `Testa [${rollD20}]`;
+            case 'quadrupede':
+                if(rollD20 <= 3) return `Zampa Posteriore Destra [${rollD20}]`;
+                if(rollD20 <= 6) return `Zampa Posteriore Sinistra [${rollD20}]`;
+                if(rollD20 <= 9) return `Parte Posteriore [${rollD20}]`;
+                if(rollD20 <= 12) return `Parte Anteriore [${rollD20}]`;
+                if(rollD20 <= 15) return `Zampa Anteriore Destra [${rollD20}]`;
+                if(rollD20 <= 18) return `Zampa Anteriore Sinistra [${rollD20}]`;
+                return `Testa [${rollD20}]`;
+            case 'insettoide':
+                if(rollD20 === 1) return `Zampa Posteriore Destra [${rollD20}]`;
+                if(rollD20 === 2) return `Zampa Posteriore Sinistra [${rollD20}]`;
+                if(rollD20 === 3) return `Zampa Centrale Destra [${rollD20}]`;
+                if(rollD20 === 4) return `Zampa Centrale Sinistra [${rollD20}]`;
+                if(rollD20 <= 9) return `Addome [${rollD20}]`;
+                if(rollD20 <= 13) return `Torace [${rollD20}]`;
+                if(rollD20 === 14) return `Zampa Anteriore Destra [${rollD20}]`;
+                if(rollD20 === 15) return `Zampa Anteriore Sinistra [${rollD20}]`;
+                return `Testa [${rollD20}]`;
+            case 'aracnide':
+                if(rollD20 <= 2) return `Zampa Posteriore Destra [${rollD20}]`;
+                if(rollD20 <= 4) return `Zampa Posteriore Sinistra [${rollD20}]`;
+                if(rollD20 <= 6) return `Zampa Mediana Destra [${rollD20}]`;
+                if(rollD20 <= 8) return `Zampa Mediana Sinistra [${rollD20}]`;
+                if(rollD20 <= 10) return `Zampa Anteriore Destra [${rollD20}]`;
+                if(rollD20 <= 12) return `Zampa Anteriore Sinistra [${rollD20}]`;
+                if(rollD20 <= 14) return `Addome [${rollD20}]`;
+                if(rollD20 <= 16) return `Zampa Frontale Destra [${rollD20}]`;
+                if(rollD20 <= 18) return `Zampa Frontale Sinistra [${rollD20}]`;
+                return `Cefalotorace [${rollD20}]`;
+            case 'bipede_alato':
+                if(rollD20 === 1) return `Gamba Destra [${rollD20}]`;
+                if(rollD20 === 2) return `Gamba Sinistra [${rollD20}]`;
+                if(rollD20 === 3) return `Addome [${rollD20}]`;
+                if(rollD20 === 4) return `Petto [${rollD20}]`;
+                if(rollD20 <= 9) return `Ala Destra [${rollD20}]`;
+                if(rollD20 <= 13) return `Ala Sinistra [${rollD20}]`;
+                if(rollD20 === 14) return `Braccio Destro [${rollD20}]`;
+                if(rollD20 === 15) return `Braccio Sinistro [${rollD20}]`;
+                return `Testa [${rollD20}]`;
+            case 'serpentoide':
+                if(rollD20 <= 17) return `Corpo [${rollD20}]`;
+                return `Testa [${rollD20}]`;
+            default:
+                return `Corpo [${rollD20}]`;
+        }
+    }
+
+    function rollDice() {
+        const dieAElement = document.getElementById('die-a');
+        const dieBElement = document.getElementById('die-b');
+        const resBox = document.getElementById('result-box');
+        const tblBox = document.getElementById('table-box');
+
+        dieAElement.className = 'die';
+        dieBElement.className = 'die';
+
+        const rollA = Math.floor(Math.random() * 100) + 1;
+        const rollB = Math.floor(Math.random() * 100) + 1;
+
+        dieAElement.innerText = rollA;
+        dieBElement.innerText = rollB;
+
+        let targetMostro = parseInt(document.getElementById('stat-b').value) || 0;
+        const anatomy = document.getElementById('monster-anatomy').value;
+        let targetPng = 0;
+        const bonusAttacco = 10;
+
+        if (pngAttacca) {
+            targetPng = getValoreCapacitaAttaccoAttuale() + bonusAttacco;
+            targetMostro = Math.max(0, targetMostro);
+        } else {
+            targetMostro += bonusAttacco;
+            if (difesaSelezionataPng === 'arma') {
+                targetPng = getValoreCapacitaAttaccoAttuale();
+            } else {
+                targetPng = parseInt(document.getElementById(idSchivata).value) || 10;
+            }
+        }
+
+        const succA = rollA <= targetPng;
+        const succB = rollB <= targetMostro;
+
+        let reportHTML = "";
+        let tableHTML = "";
+
+        if (pngAttacca) {
+            const stileNome = document.getElementById('combat-weapon-style').value;
+            tableHTML = `<span class="table-title">Fase d'Attacco del PNG (${stileNome})</span>
+                         <div class="target-info">Target PNG: ${targetPng}% | Target Mostro (Difesa): ${targetMostro}%</div>`;
+            
+            if (succA && !succB) {
+                dieAElement.classList.add('winner');
+                dieBElement.classList.add('loser');
+                const d20 = Math.floor(Math.random() * 20) + 1;
+                const zonaColpita = determinatZonaBersaglio(anatomy, d20);
+                reportHTML = `<span class="win-text">SUCCESSO!</span> Il tuo attacco va a segno! Il Mostro fallisce la difesa.<br><br>🎯 <strong>Zona Bersaglio Colpita:</strong> <span style="color:#ffb703; font-weight:bold;">${zonaColpita}</span><br>👉 Applica i danni alla Salute del Mostro.`;
+            } else if (succA && succB) {
+                if (rollA > rollB) {
+                    dieAElement.classList.add('winner');
+                    dieBElement.classList.add('loser');
+                    const d20 = Math.floor(Math.random() * 20) + 1;
+                    const zonaColpita = determinatZonaBersaglio(anatomy, d20);
+                    reportHTML = `<span class="win-text">COLPITO CON MARGINE!</span> Entrambi superano il tiro, ma il tuo dado è più alto (${rollA} vs ${rollB}).<br><br>🎯 <strong>Zona Bersaglio Colpita:</strong> <span style="color:#ffb703; font-weight:bold;">${zonaColpita}</span>`;
+                } else {
+                    dieAElement.classList.add('loser');
+                    dieBElement.classList.add('winner');
+                    const d10 = Math.floor(Math.random() * 10) + 1;
+                    const mossaM = mosseMostroPng[d10];
+                    reportHTML = `<span class="lose-text">IL MOSTRO SI DIFENDE!</span> Il mostro vince il confronto di dado (${rollB} vs ${rollA}).<br><br>🛡️ <strong>Mossa Difensiva Mostro (D10 [${d10}]):</strong> <em>${mossaM}</em>`;
+                }
+            } else if (!succA && succB) {
+                dieAElement.classList.add('loser');
+                dieBElement.classList.add('winner');
+                reportHTML = `<span class="lose-text">FALLIMENTO.</span> Il tuo colpo va a vuoto.`;
+            } else {
+                reportHTML = `<span class="lose-text">STALLO.</span> Entrambi falliscono il tiro nelle ombre.`;
+            }
+        } else {
+            const difesaNome = difesaSelezionataPng === 'arma' ? "Parata con Arma" : "Schivata";
+            tableHTML = `<span class="table-title">Fase di Difesa del PNG (${difesaNome})</span>
+                         <div class="target-info">Target Mostro (Attacco): ${targetMostro}% | Target PNG: ${targetPng}%</div>`;
+            
+            if (succB && !succA) {
+                dieBElement.classList.add('winner');
+                dieAElement.classList.add('loser');
+                reportHTML = `<span class="lose-text">SEI STATO COLPITO!</span> L'attacco della creatura va a segno e tu fallisci la difesa.<br>👉 Sottrai i danni alla tua Robustezza.`;
+            } else if (succB && succA) {
+                if (rollB > rollA) {
+                    dieBElement.classList.add('winner');
+                    dieAElement.classList.add('loser');
+                    reportHTML = `<span class="lose-text">DIFESA SUPERATA!</span> Il dado del Mostro è più alto del tuo (${rollB} vs ${rollA}). Subisci il colpo!`;
+                } else {
+                    dieAElement.classList.add('loser');
+                    dieAElement.classList.add('winner');
+                    const d10 = Math.floor(Math.random() * 10) + 1;
+                    const mossaP = mosseGiocatore[d10];
+                    reportHTML = `<span class="win-text">DIFESA RIUSCITA CON SUCCESSO!</span> Il tuo dado è più alto (${rollA} vs ${rollB}).<br><br>⚡ <strong>Mossa Difensiva Giocatore (D10 [${d10}]):</strong> <span style="color:#4caf50; font-weight:bold;">${mossaP}</span>`;
+                }
+            } else if (!succB && succA) {
+                dieBElement.classList.add('loser');
+                dieAElement.classList.add('winner');
+                reportHTML = `<span class="win-text">IL MOSTRO MANCA!</span> Il colpo è fuori bersaglio.`;
+            } else {
+                reportHTML = `<span class="win-text">SCHIVATA AUTOMATICA.</span> Entrambi i tiri falliscono.`;
+            }
+        }
+
+        resBox.innerHTML = reportHTML;
+        tblBox.innerHTML = tableHTML;
+        resBox.style.display = "block";
+        tblBox.style.display = "block";
+
+        document.getElementById('action-btn').style.display = "none";
+        document.getElementById('next-btn').style.display = "block";
+    }
+
+    function prossimoTurno() {
+        pngAttacca = !pngAttacca;
+
+        const roleA = document.getElementById('role-a');
+        const roleB = document.getElementById('role-b');
+        const statusA = document.getElementById('status-a');
+        const statusB = document.getElementById('status-b');
+        const attBlock = document.getElementById('png-att-selector-block');
+        const defBlock = document.getElementById('png-def-selector-block');
+
+        if (pngAttacca) {
+            roleA.className = "role-box active-att";
+            roleB.className = "role-box";
+            statusA.innerText = "ATTACCA";
+            statusB.innerText = "DIFENDE";
+            attBlock.style.display = "block";
+            defBlock.style.display = "none";
+        } else {
+            roleA.className = "role-box";
+            roleB.className = "role-box active-dif";
+            statusA.innerText = "DIFENDE";
+            statusB.innerText = "ATTACCA";
+            attBlock.style.display = "block"; 
+            defBlock.style.display = "block";
+        }
+
+        document.getElementById('die-a').innerText = "-";
+        document.getElementById('die-b').innerText = "-";
+        document.getElementById('die-a').className = "die";
+        document.getElementById('die-b').className = "die";
+        document.getElementById('result-box').style.display = "none";
+        document.getElementById('table-box').style.display = "none";
+
+        document.getElementById('action-btn').style.display = "block";
+        document.getElementById('next-btn').style.display = "none";
+        
+        updateCombatLabels();
+    }
+
+    // ================= LOGICA SISTEMA AUTOMATICO XP =================
+    function addExperience(amount) {
+        let currentXp = parseInt(document.getElementById('internal-xp-value').value) || 0;
+        let currentLvl = parseInt(document.getElementById('internal-level-value').value) || 1;
+        
+        currentXp += amount;
+        
+        // Controllo passaggio di livello (Soglia 1000 PE)
+        if (currentXp >= 1000) {
+            let livelliGuadagnati = Math.floor(currentXp / 1000);
+            currentLvl += livelliGuadagnati;
+            currentXp = currentXp % 1000; // mantiene il resto dei PE
+            alert(`🎉 COMPLIMENTI! Sei salito di livello!\nNuovo livello raggiunto: Livello ${currentLvl}`);
+        }
+        
+        document.getElementById('internal-xp-value').value = currentXp;
+        document.getElementById('internal-level-value').value = currentLvl;
+        
+        updateXpUI();
+        saveData();
+    }
+
+    function updateXpUI() {
+        const xp = parseInt(document.getElementById('internal-xp-value').value) || 0;
+        const lvl = parseInt(document.getElementById('internal-level-value').value) || 1;
+        
+        document.getElementById('xp-lvl-tag').innerText = `Livello ${lvl}`;
+        document.getElementById('xp-txt-tag').innerText = `${xp} / 1000 PE`;
+        
+        // Calcola la percentuale per la barra di progresso
+        const percentuale = (xp / 1000) * 100;
+        document.getElementById('xp-progress-bar').style.width = `${percentuale}%`;
+    }
+
+    function resetExperienceTracker() {
+        if(confirm("Sei sicuro di voler resettare il tuo livello a 1 e azzerare l'esperienza?")) {
+            document.getElementById('internal-xp-value').value = 0;
+            document.getElementById('internal-level-value').value = 1;
+            updateXpUI();
+            saveData();
+        }
+    }
+
+    // ================= LOGICA TAB TIRA DADI =================
+    function populateDiceTabSkills() {
+        const select = document.getElementById('dice-select-skill');
+        if(!select) return;
+        select.innerHTML = "";
+        listaCapacita.forEach((sk, idx) => {
+            select.innerHTML += `<option value="${idx}">${sk}</option>`;
+        });
+        updateDiceTabTarget();
+    }
+
+    function updateDiceTabTarget() {
+        const select = document.getElementById('dice-select-skill');
+        if(!select) return;
+        const idx = select.value;
+        const valScheda = parseInt(document.getElementById(`sk-val-${idx}`).value) || 10;
+        
+        const modDifficolta = parseInt(document.getElementById('dice-difficulty').value) || 0;
+        const targetFinale = Math.max(0, valScheda + modDifficolta);
+        
+        const infoBox = document.getElementById('gen-roll-target-info');
+        if(infoBox) {
+            infoBox.innerHTML = `Valore Base: ${valScheda}% | Difficoltà: ${modDifficolta >= 0 ? '+' : ''}${modDifficolta}%<br><strong>Soglia da non superare (Target): ${targetFinale}%</strong>`;
+        }
+    }
+
+    function executeGenericSkillRoll() {
+        const select = document.getElementById('dice-select-skill');
+        const idx = select.value;
+        const nomeCapacita = listaCapacita[idx];
+        
+        const valScheda = parseInt(document.getElementById(`sk-val-${idx}`).value) || 10;
+        const modDifficolta = parseInt(document.getElementById('dice-difficulty').value) || 0;
+        const targetFinale = Math.max(0, valScheda + modDifficolta);
+
+        const modType = document.getElementById('dice-modifier-type').value;
+        
+        const decine = Math.floor(Math.random() * 10);
+        const unita = Math.floor(Math.random() * 10);
+        
+        let rollNormale = (decine * 10) + unita;
+        if (rollNormale === 0) rollNormale = 100;
+        
+        let rollInvertito = (unita * 10) + decine;
+        if (rollInvertito === 0) rollInvertito = 100;
+        
+        let dadoUtilizzato = rollNormale;
+        const die1El = document.getElementById('gen-die-1');
+        const die2El = document.getElementById('gen-die-2');
+        const die2Box = document.getElementById('gen-die-2-box');
+        const die1Lbl = document.getElementById('gen-die-1-lbl');
+        
+        die1El.className = "die";
+        die2El.className = "die";
+        die2Box.style.display = "none";
+        
+        die1El.innerText = rollNormale;
+        die1Lbl.innerText = "Tiro Base";
+
+        if (modType === 'advantage') {
+            die2Box.style.display = "block";
+            die2El.innerText = rollInvertito;
+            
+            dadoUtilizzato = Math.min(rollNormale, rollInvertito);
+            
+            if (rollNormale <= rollInvertito) {
+                die1El.classList.add('winner');
+            } else {
+                die2El.classList.add('winner');
+            }
+        } else if (modType === 'disadvantage') {
+            die2Box.style.display = "block";
+            die2El.innerText = rollInvertito;
+            
+            dadoUtilizzato = Math.max(rollNormale, rollInvertito);
+            
+            if (rollNormale >= rollInvertito) {
+                die1El.classList.add('loser');
+            } else {
+                die2El.classList.add('loser');
+            }
+        }
+
+        const isSuccess = dadoUtilizzato <= targetFinale;
+        const outcomeEl = document.getElementById('gen-roll-outcome');
+        
+        if (isSuccess) {
+            outcomeEl.innerHTML = `🎉 SUCCESSO su ${nomeCapacita}!<br><span style="font-size:0.8em; font-weight:normal;">Risultato finale: ${dadoUtilizzato} (Soglia: ${targetFinale}%)</span>`;
+            outcomeEl.style.backgroundColor = "#1e5a3e";
+            outcomeEl.style.color = "#fff";
+            if(modType === 'normal') die1El.classList.add('winner');
+        } else {
+            outcomeEl.innerHTML = `❌ FALLIMENTO su ${nomeCapacita}.<br><span style="font-size:0.8em; font-weight:normal;">Risultato finale: ${dadoUtilizzato} (Soglia: ${targetFinale}%)</span>`;
+            outcomeEl.style.backgroundColor = "#8b0000";
+            outcomeEl.style.color = "#fff";
+            if(modType === 'normal') die1El.classList.add('loser');
+        }
+
+        document.getElementById('dice-results-display').style.display = "block";
+        updateDiceTabTarget();
+    }
+
+    function rollClassicDie(faces) {
+        const result = Math.floor(Math.random() * faces) + 1;
+        const titleEl = document.getElementById('classic-die-title');
+        const resultEl = document.getElementById('classic-die-result');
+        const displayBlock = document.getElementById('classic-dice-display');
+
+        titleEl.innerText = `Risultato Lancio D${faces}`;
+        resultEl.innerText = result;
+        displayBlock.style.display = "block";
+    }
+
+    // ================= ACCAMPAMENTO =================
+
+    // Valori correnti attività (riferimento interno)
+    const campActs = {
+        barricare: 0,
+        cucinare: 0,
+        grimaldelli: 0,
+        olio: 0,
+        torce: 0,
+        'bende-craft': 0,
+        riparare: 0,
+        curare: 0,
+        sintonizzare: 0
+    };
+
+    function campGetResource(id) {
+        const el = document.getElementById(id);
+        return el ? (parseInt(el.value) || 0) : 0;
+    }
+
+    function campRefreshDisplay() {
+        document.getElementById('camp-mat-disp').textContent    = campGetResource('qty-materiali');
+        document.getElementById('camp-cucina-disp').textContent = campGetResource('qty-cucina');
+        document.getElementById('camp-razioni-disp').textContent= campGetResource('qty-razioni');
+        document.getElementById('camp-bende-disp').textContent  = campGetResource('qty-bende');
+        document.getElementById('camp-cristalli-disp').textContent = campGetResource('qty-cristalli');
+        document.getElementById('camp-fatica-disp').textContent = campGetResource('stat-affaticamento-ATT');
+        campUpdateRazioneBanner();
+    }
+
+    function campUpdateRazioneBanner() {
+        const razioniDisp  = campGetResource('qty-razioni');
+        const razioniCreate= campActs.cucinare || 0;
+        const totale = razioniDisp + razioniCreate;
+        const banner  = document.getElementById('camp-razione-banner');
+        const label   = document.getElementById('camp-razione-label');
+        const sub     = document.getElementById('camp-razione-sub');
+        const status  = document.getElementById('camp-razione-status');
+        if (!banner) return;
+        if (totale >= 1) {
+            banner.style.borderTopColor = '#1e5a1e';
+            label.style.color  = '#4caf50';
+            label.textContent  = '1x Razione disponibile ✓';
+            sub.textContent    = `Hai ${totale} razione${totale > 1 ? 'i' : ''} — verrà consumata 1 al riposo`;
+            status.textContent = '✅';
+        } else {
+            banner.style.borderTopColor = '#5a1e1e';
+            label.style.color  = '#ef5350';
+            label.textContent  = '⚠️ Nessuna Razione disponibile!';
+            sub.textContent    = 'Cucinare degli Ingredienti o accettare benefici dimezzati';
+            status.textContent = '❌';
+        }
+    }
+
+    function campChangeAct(act, delta) {
+        const dormire = document.getElementById('act-dormire').checked;
+        // Dormire blocca tutto tranne barricare
+        if (dormire && act !== 'barricare') return;
+
+        campActs[act] = Math.max(0, (campActs[act] || 0) + delta);
+        document.getElementById('act-' + act).textContent = campActs[act];
+        campRecalc();
+    }
+
+    function campRecalc() {
+        const dormire = document.getElementById('act-dormire').checked;
+
+        // Abilita/disabilita Cucinare + tutto il Craft con un unico wrapper
+        const blockAll = document.getElementById('act-dormire-block-all');
+        if (dormire) {
+            blockAll.querySelectorAll('.camp-activity').forEach(el => el.classList.add('disabled-act'));
+            ['cucinare','grimaldelli','olio','torce','bende-craft','riparare','curare','sintonizzare'].forEach(k => {
+                campActs[k] = 0;
+                const el = document.getElementById('act-' + k);
+                if (el) el.textContent = 0;
+            });
+        } else {
+            blockAll.querySelectorAll('.camp-activity').forEach(el => el.classList.remove('disabled-act'));
+        }
+
+        const matUsati   = campActs.barricare + campActs.grimaldelli + (campActs.olio * 2) + campActs.torce + campActs['bende-craft'] + (campActs.riparare * 2);
+        const bendeUsate = campActs.curare;
+        const cristaUsati= campActs.sintonizzare;
+        const cucinaUsata= campActs.cucinare;
+
+        document.getElementById('camp-mat-cost').textContent    = matUsati;
+        document.getElementById('camp-bend-cost').textContent   = bendeUsate;
+        document.getElementById('camp-crist-cost').textContent  = cristaUsati;
+        document.getElementById('camp-cucina-cost').textContent = cucinaUsata;
+
+        let fatica = campActs.barricare;
+        if (campActs.grimaldelli > 0)    fatica += 1;
+        if (campActs.olio > 0)           fatica += 1;
+        if (campActs.torce > 0)          fatica += 1;
+        if (campActs['bende-craft'] > 0) fatica += 1;
+        if (campActs.cucinare > 0)       fatica += 1;
+        fatica += campActs.curare;
+        fatica += campActs.riparare * 2;
+        fatica += campActs.sintonizzare;
+        if (dormire) fatica -= 5;
+
+        document.getElementById('camp-fatica-cost').textContent = fatica >= 0 ? '+' + fatica : String(fatica);
+
+        let modProva = 0;
+        modProva += campActs.barricare * 5;
+        if (campActs.grimaldelli > 0)    modProva -= 2;
+        if (campActs.olio > 0)           modProva -= 2;
+        if (campActs.torce > 0)          modProva -= 2;
+        if (campActs['bende-craft'] > 0) modProva -= 1;
+        if (campActs.cucinare > 0)       modProva -= 1;
+        if (campActs.riparare > 0)       modProva -= 2;
+        if (dormire)                     modProva += 2;
+
+        document.getElementById('camp-prova-mod').textContent = modProva >= 0 ? '+' + modProva : String(modProva);
+        document.getElementById('camp-soglia-display').textContent = 12 - modProva;
+
+        // Aggiorna banner razione
+        campUpdateRazioneBanner();
+    }
+
+    function riprendereFiato() {
+        // Recupera D10+2 Robustezza
+        const d10 = Math.floor(Math.random() * 10) + 1;
+        const robRecuperata = d10 + 2;
+
+        const curRobEl  = document.getElementById('cur-robustezza');
+        const maxRobEl  = document.getElementById('max-robustezza');
+        const curSalEl  = document.getElementById('cur-salute');
+        const maxSalEl  = document.getElementById('max-salute');
+        const faticaEl  = document.getElementById('stat-affaticamento-ATT');
+        const tensioneEl= document.getElementById('dg-tensione');
+
+        // Robustezza (capped al massimo)
+        const maxRob = parseInt(maxRobEl.value) || 0;
+        const newRob = Math.min(maxRob, (parseInt(curRobEl.value) || 0) + robRecuperata);
+        curRobEl.value = newRob;
+        syncToCombat();
+
+        // +1 Salute (capped)
+        const maxSal = parseInt(maxSalEl.value) || 0;
+        curSalEl.value = Math.min(maxSal, (parseInt(curSalEl.value) || 0) + 1);
+
+        // Affaticamento -2 (min 0)
+        faticaEl.value = Math.max(0, (parseInt(faticaEl.value) || 0) - 2);
+
+        // Dado Tensione scende di uno stadio
+        const ordine = ['D10','D8','D6','D4'];
+        const cur = tensioneEl.value;
+        const idx = ordine.indexOf(cur);
+        if (idx < ordine.length - 1) tensioneEl.value = ordine[idx + 1];
+
+        // Fonte di luce -5: segna 5 caselle come consumate (dalla prima libera)
+        let accese = 0;
+        for (let i = 1; i <= 20 && accese < 5; i++) {
+            const box = document.getElementById('light-box-' + i);
+            if (box && !box.checked) { box.checked = true; accese++; }
+        }
+
+        saveData();
+        campRefreshDisplay();
+
+        const risultato = document.getElementById('respiro-result');
+        risultato.style.display = 'block';
+        risultato.innerHTML = `
+            <strong style="color:#ffb703;">💨 Respiro Preso!</strong><br>
+            🎲 D10 = ${d10} → <strong style="color:#4caf50;">+${robRecuperata} Robustezza</strong> recuperata (ora: ${newRob})<br>
+            ❤️ +1 Salute recuperata<br>
+            ⏳ Affaticamento ridotto di 2 (ora: ${faticaEl.value})<br>
+            🕯️ Fonte di Luce −5 (consumate ${accese} caselle)<br>
+            🎲 Dado Tensione: <strong style="color:#ef5350;">${tensioneEl.value}</strong>
+        `;
+    }
+
+    function eseguiProvaAccampamento() {
+        campRefreshDisplay();
+
+        const matDisp   = campGetResource('qty-materiali');
+        const cucinaDisp= campGetResource('qty-cucina');
+        const razioniDisp=campGetResource('qty-razioni');
+        const bendeDisp = campGetResource('qty-bende');
+        const cristDisp = campGetResource('qty-cristalli');
+
+        // Calcola costi
+        const matUsati  = campActs.barricare + campActs.grimaldelli + (campActs.olio * 2) + campActs.torce + campActs['bende-craft'] + (campActs.riparare * 2);
+        const bendeUsate= campActs.curare;
+        const cristaUsati=campActs.sintonizzare;
+        const cucinaUsata=campActs.cucinare;
+        const razioniCreate=campActs.cucinare;
+
+        // Validazione risorse
+        let errori = [];
+        if (matUsati > matDisp) errori.push(`🛠️ Materiali insufficienti (hai ${matDisp}, servono ${matUsati})`);
+        if (bendeUsate > bendeDisp) errori.push(`🩹 Bende insufficienti (hai ${bendeDisp}, servono ${bendeUsate})`);
+        if (cristaUsati > cristDisp) errori.push(`🔮 Cristalli insufficienti (hai ${cristDisp}, servono ${cristaUsati})`);
+        if (cucinaUsata > cucinaDisp) errori.push(`🍳 Ingredienti cucina insufficienti (hai ${cucinaDisp}, servono ${cucinaUsata})`);
+
+        if (errori.length > 0) {
+            const risultato = document.getElementById('camp-result');
+            risultato.className = 'fail-camp';
+            risultato.style.display = 'block';
+            risultato.innerHTML = `<strong style="color:#ef5350;">⚠️ Risorse insufficienti!</strong><br>${errori.join('<br>')}`;
+            return;
+        }
+
+        // Razione disponibile?
+        const razioniFinali = razioniDisp + razioniCreate;
+        const haRazione = razioniFinali >= 1;
+
+        // Calcola modificatore prova
+        const dormire = document.getElementById('act-dormire').checked;
+        let modProva = 0;
+        modProva += campActs.barricare * 5;
+        if (campActs.grimaldelli > 0)    modProva -= 2;
+        if (campActs.olio > 0)           modProva -= 2;
+        if (campActs.torce > 0)          modProva -= 2;
+        if (campActs['bende-craft'] > 0) modProva -= 1;
+        if (campActs.cucinare > 0)       modProva -= 1;
+        if (campActs.riparare > 0)       modProva -= 2;
+        if (dormire)                     modProva += 2;
+
+        // Tiro D20
+        const dado = Math.floor(Math.random() * 20) + 1;
+        const soglia = 12 - modProva;
+        const successo = dado >= soglia;
+
+        // Calcola affaticamento netto
+        let faticaAggiunta = campActs.barricare;
+        if (campActs.grimaldelli > 0)    faticaAggiunta += 1;
+        if (campActs.olio > 0)           faticaAggiunta += 1;
+        if (campActs.torce > 0)          faticaAggiunta += 1;
+        if (campActs['bende-craft'] > 0) faticaAggiunta += 1;
+        if (campActs.cucinare > 0)       faticaAggiunta += 1;
+        faticaAggiunta += campActs.curare;
+        faticaAggiunta += campActs.riparare * 2;
+        faticaAggiunta += campActs.sintonizzare;
+        if (dormire) faticaAggiunta -= 5;
+
+        // Benefici base riposo
+        let robRecup   = parseInt(document.getElementById('max-robustezza').value) || 0; // tutta la Robustezza
+        let salRecup   = 1;
+        const d4sanita = Math.floor(Math.random() * 4) + 1;
+        let faticaRidotta = 10;
+        let fattoreDimezzamento = (successo && haRazione) ? 1 : 0.5;
+
+        if (!successo) {
+            // Dimezza benefici (arrotondamento per difetto)
+            robRecup      = Math.floor(robRecup * 0.5);
+            salRecup      = Math.floor(salRecup * 0.5);
+            faticaRidotta = Math.floor(faticaRidotta * 0.5);
+        }
+        if (!haRazione) {
+            robRecup      = Math.floor(robRecup * 0.5);
+            salRecup      = Math.floor(salRecup * 0.5);
+            faticaRidotta = Math.floor(faticaRidotta * 0.5);
+        }
+
+        // Applica modifiche inventario
+        const qtyMat   = document.getElementById('qty-materiali');
+        const qtyBende = document.getElementById('qty-bende');
+        const qtyCrist = document.getElementById('qty-cristalli');
+        const qtyCucina= document.getElementById('qty-cucina');
+        const qtyRazioni=document.getElementById('qty-razioni');
+        const qtyGrim  = document.getElementById('qty-grimaldelli');
+        const qtyOlio  = document.getElementById('qty-olio');
+        const qtyTorce = document.getElementById('qty-torce');
+
+        qtyMat.value    = Math.max(0, parseInt(qtyMat.value) - matUsati);
+        qtyBende.value  = Math.max(0, parseInt(qtyBende.value) - bendeUsate);
+        qtyCrist.value  = Math.max(0, parseInt(qtyCrist.value) - cristaUsati);
+        qtyCucina.value = Math.max(0, parseInt(qtyCucina.value) - cucinaUsata);
+
+        // Aggiungi oggetti creati
+        qtyRazioni.value = Math.max(0, parseInt(qtyRazioni.value) + razioniCreate);
+        qtyGrim.value    = Math.max(0, parseInt(qtyGrim.value) + campActs.grimaldelli);
+        qtyOlio.value    = Math.max(0, parseInt(qtyOlio.value) + campActs.olio);
+        qtyTorce.value   = Math.max(0, parseInt(qtyTorce.value) + campActs.torce);
+        qtyBende.value   = Math.max(0, parseInt(qtyBende.value) + campActs['bende-craft']);
+
+        // Consuma 1 razione per il campo
+        if (haRazione) {
+            qtyRazioni.value = Math.max(0, parseInt(qtyRazioni.value) - 1);
+        }
+
+        // Applica benefici statistiche
+        const curRobEl   = document.getElementById('cur-robustezza');
+        const maxRobEl   = document.getElementById('max-robustezza');
+        const curSalEl   = document.getElementById('cur-salute');
+        const maxSalEl   = document.getElementById('max-salute');
+        const curSanEl   = document.getElementById('cur-sanita');
+        const maxSanEl   = document.getElementById('max-sanita');
+        const faticaEl   = document.getElementById('stat-affaticamento-ATT');
+
+        const maxRob = parseInt(maxRobEl.value) || 0;
+        curRobEl.value = Math.min(maxRob, (parseInt(curRobEl.value) || 0) + robRecup);
+        syncToCombat();
+
+        const maxSal = parseInt(maxSalEl.value) || 0;
+        curSalEl.value = Math.min(maxSal, (parseInt(curSalEl.value) || 0) + salRecup);
+
+        const maxSan = parseInt(maxSanEl.value) || 0;
+        curSanEl.value = Math.min(maxSan, (parseInt(curSanEl.value) || 0) + d4sanita);
+
+        const faticaCorr = parseInt(faticaEl.value) || 0;
+        const faticaDopoAtt = faticaCorr + faticaAggiunta;
+        faticaEl.value = Math.max(0, faticaDopoAtt - faticaRidotta);
+
+        calcolaSlotConsumabili();
+        saveData();
+        campRefreshDisplay();
+
+        // Snapshot quantità create PRIMA di azzerare campActs
+        const snapGrim   = campActs.grimaldelli;
+        const snapOlio   = campActs.olio;
+        const snapTorce  = campActs.torce;
+        const snapBende  = campActs['bende-craft'];
+        const snapRazioni= razioniCreate;
+
+        // Azzera attività
+        Object.keys(campActs).forEach(k => { campActs[k] = 0; const el = document.getElementById('act-' + k); if (el) el.textContent = 0; });
+        document.getElementById('act-dormire').checked = false;
+        campRecalc();
+
+        // Mostra risultato
+        const risultato = document.getElementById('camp-result');
+        risultato.style.display = 'block';
+
+        let html = '';
+        if (successo) {
+            risultato.className = 'success-camp';
+            html += `<strong style="color:#4caf50;">✅ Riposo in Sicurezza! (D20: ${dado} ≥ ${soglia})</strong><br>`;
+        } else {
+            risultato.className = 'fail-camp';
+            html += `<strong style="color:#ef5350;">❌ Riposo Disturbato! (D20: ${dado} < ${soglia})</strong><br>`;
+            html += `<span style="color:#ff9800;">⚠️ Genera un Incontro dalla Tabella (pag. 131) — benefici dimezzati!</span><br>`;
+        }
+
+        if (!haRazione) html += `<span style="color:#ff9800;">🍞 Nessuna Razione disponibile — benefici dimezzati!</span><br>`;
+
+        html += `<br><strong style="color:#d4a373;">Benefici Applicati:</strong><br>`;
+        html += `💪 Robustezza recuperata: <strong style="color:#4caf50;">+${robRecup}</strong> (ora: ${curRobEl.value}/${maxRobEl.value})<br>`;
+        html += `❤️ Salute recuperata: <strong style="color:#4caf50;">+${salRecup}</strong> (ora: ${curSalEl.value}/${maxSalEl.value})<br>`;
+        html += `🧠 Sanità Mentale recuperata: <strong style="color:#4caf50;">+${d4sanita}</strong> (D4) (ora: ${curSanEl.value})<br>`;
+        html += `⏳ Affaticamento: ${faticaCorr} +${faticaAggiunta} attività −${faticaRidotta} riposo = <strong style="color:#ff6b35;">${faticaEl.value}</strong><br>`;
+
+        if (snapGrim > 0 || snapOlio > 0 || snapTorce > 0 || snapBende > 0 || snapRazioni > 0) {
+            html += `<br><strong style="color:#d4a373;">Oggetti Creati:</strong><br>`;
+            if (snapGrim > 0)   html += `🗝️ Grimaldelli: +${snapGrim}<br>`;
+            if (snapOlio > 0)   html += `🧪 Olio Lampada: +${snapOlio}<br>`;
+            if (snapTorce > 0)  html += `🔥 Torce: +${snapTorce}<br>`;
+            if (snapBende > 0)  html += `🩹 Bende: +${snapBende}<br>`;
+            if (snapRazioni > 0)html += `🍞 Razioni: +${snapRazioni}<br>`;
+        }
+
+        risultato.innerHTML = html;
+    }
+
+
+    function setupAutoSave() {
+        document.querySelectorAll('input, textarea, select').forEach(element => {
+            if (element.id) {
+                element.addEventListener('input', () => {
+                    saveData();
+                    if(element.id.startsWith('qty-')) { calcolaSlotConsumabili(); }
+                });
+                element.addEventListener('change', () => {
+                    saveData();
+                    if(element.id.startsWith('qty-')) { calcolaSlotConsumabili(); }
+                });
+            }
+        });
+    }
+
+    function saveData() {
+        const state = {};
+        document.querySelectorAll('input, textarea, select').forEach(element => {
+            if (element.id) {
+                if (element.type === 'checkbox') {
+                    state[element.id] = element.checked;
+                } else {
+                    state[element.id] = element.value;
+                }
+            }
+        });
+        localStorage.setItem('ker_nethalas_sheet_data', JSON.stringify(state));
+    }
+
+    function loadData() {
+        const dataRaw = localStorage.getItem('ker_nethalas_sheet_data');
+        if (!dataRaw) return;
+        try {
+            const state = JSON.parse(dataRaw);
+            applyLoadedState(state);
+        } catch (e) {
+            console.error("Errore nel recupero dati:", e);
+        }
+    }
+
+    function applyLoadedState(state) {
+        Object.keys(state).forEach(id => {
+            const element = document.getElementById(id);
+            if (element) {
+                if (element.type === 'checkbox') {
+                    element.checked = state[id];
+                    if (id.startsWith('chk-')) {
+                        const blockId = id.replace('chk-bp', 'backpack-block')
+                                          .replace('chk-s1', 'sacca1-block')
+                                          .replace('chk-s2', 'sacca2-block')
+                                          .replace('chk-s3', 'sacca3-block');
+                        const targetBlock = document.getElementById(blockId);
+                        if (targetBlock) {
+                            targetBlock.style.display = state[id] ? "grid" : "none";
+                        }
+                    }
+                } else {
+                    element.value = state[id];
+                }
+            }
+        });
+        try { calcolaSlotConsumabili(); } catch(e) {}
+        try { syncToCombat(); } catch(e) {}
+        try { updateCombatLabels(); } catch(e) {}
+        try { updateDiceTabTarget(); } catch(e) {}
+        try { updateXpUI(); } catch(e) {}
+    }
+
+    // ================= FUNZIONI DI EXPORT / IMPORT BACKUP JSON =================
+    function exportDataJSON() {
+        const dataRaw = localStorage.getItem('ker_nethalas_sheet_data');
+        if(!dataRaw || dataRaw === "{}") {
+            alert("Nessun dato presente da salvare! Compila prima la scheda.");
+            return;
+        }
+        
+        let nomePg = document.getElementById('bio-nome').value.trim() || "Sopravvissuto";
+        nomePg = nomePg.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+        
+        const blob = new Blob([dataRaw], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ker_nethalas_${nomePg}_backup.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    function importDataJSON(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const parsedData = JSON.parse(e.target.result);
+                if (typeof parsedData === "object" && parsedData !== null) {
+                    localStorage.setItem('ker_nethalas_sheet_data', JSON.stringify(parsedData));
+                    applyLoadedState(parsedData);
+                    alert("🎉 Dati del personaggio importati con successo!");
+                } else {
+                    alert("Il file caricato non sembra essere un backup valido.");
+                }
+            } catch (err) {
+                alert("Errore nella lettura del file. Assicurati che sia un file .json valido.");
+                console.error(err);
+            }
+        };
+        reader.readAsText(file);
+        event.target.value = "";
+    }
+</script>
+
+</body>
+</html>
