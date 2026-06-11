@@ -182,6 +182,37 @@
         /* Footer per Revisione Applicazione */
         .app-footer { text-align: center; font-size: 0.7em; color: #555; margin-top: 15px; border-top: 1px dashed #2a2a2a; padding-top: 8px; font-weight: bold; letter-spacing: 0.5px;}
 
+        /* Iniziativa */
+        #iniziativa-panel { background:#1a1a0a; border:1px solid #d4a373; border-radius:8px; padding:12px; margin-bottom:12px; }
+        .iniz-btn { flex:1; padding:10px; background:#2a2a2a; color:#d4a373; border:1px solid #555; border-radius:6px; cursor:pointer; font-weight:bold; font-size:0.85em; text-transform:uppercase; }
+        .iniz-btn:hover { background:#3a3a3a; border-color:#d4a373; }
+
+        /* Round e Reazioni */
+        #round-bar { display:flex; align-items:center; justify-content:space-between; background:#151515; border:1px solid #333; border-radius:8px; padding:6px 12px; margin-bottom:10px; font-size:0.85em; }
+        #round-counter { font-size:1.3em; font-weight:bold; color:#d4a373; }
+        #reaction-penalty { color:#ff9800; font-weight:bold; }
+
+        /* Condizioni */
+        #conditions-panel { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+        .cond-column { background:#151515; border:1px solid #2a2a2a; border-radius:8px; padding:8px; }
+        .cond-col-title { font-size:0.7em; font-weight:bold; text-transform:uppercase; margin-bottom:6px; text-align:center; }
+        .cond-col-title.pg { color:#4caf50; }
+        .cond-col-title.mostro { color:#ef5350; }
+        .cond-add-row { display:flex; gap:4px; margin-bottom:6px; }
+        .cond-add-row select { flex:1; font-size:0.75em; padding:4px; }
+        .cond-add-row input { width:44px; font-size:0.75em; padding:4px; text-align:center; }
+        .cond-add-btn { background:#333; color:#fff; border:1px solid #555; border-radius:4px; padding:4px 8px; cursor:pointer; font-size:0.8em; font-weight:bold; }
+        .cond-add-btn:hover { background:#444; }
+        .cond-tag { display:flex; align-items:center; justify-content:space-between; background:#222; border-radius:4px; padding:4px 6px; margin-bottom:3px; font-size:0.78em; }
+        .cond-tag.has-value { border-left:3px solid #ff9800; }
+        .cond-tag.timer { border-left:3px solid #0288d1; }
+        .cond-tag.dmg { border-left:3px solid #ef5350; }
+        .cond-name { font-weight:bold; color:#ddd; }
+        .cond-val { color:#ffb703; font-weight:bold; margin-left:4px; }
+        .cond-remove { background:transparent; border:none; color:#666; cursor:pointer; font-size:1em; padding:0 2px; }
+        .cond-remove:hover { color:#ef5350; }
+        .cond-reminder { font-size:0.7em; color:#ff9800; margin-top:4px; padding:3px 6px; background:#1a0f00; border-radius:3px; }
+
         /* Accampamento */
         .camp-activity { transition: border-color 0.15s; }
         .camp-activity.disabled-act { opacity: 0.38; pointer-events: none; }
@@ -202,8 +233,57 @@
     </div>
 
     <div id="tab-combat" class="tab-content active">
+
+        <!-- PANNELLO INIZIATIVA -->
+        <div id="iniziativa-panel">
+            <div style="font-size:0.7em; color:#d4a373; font-weight:bold; text-transform:uppercase; margin-bottom:8px; text-align:center;">⚔️ Inizio Scontro — Determina l'Iniziativa</div>
+            <div style="display:flex; gap:8px; margin-bottom:10px;">
+                <button class="iniz-btn" onclick="iniziativaType('normale')">🎲 Prova Iniziativa<br><small style="font-weight:normal;font-size:0.85em;">Percezione vs Mente Mostro</small></button>
+                <button class="iniz-btn" onclick="iniziativaType('sorpresa')">🤫 Tentativo Sorpresa<br><small style="font-weight:normal;font-size:0.85em;">Furtività vs Mente Mostro</small></button>
+            </div>
+            <div id="iniz-input-block" style="display:none;">
+                <div class="grid" style="margin-bottom:8px;">
+                    <div class="col"><label id="iniz-label-pg">Percezione PG</label><input type="number" id="iniz-val-pg" value="10" style="text-align:center;"></div>
+                    <div class="col"><label>Mente Mostro</label><input type="number" id="iniz-val-mostro" value="10" style="text-align:center;"></div>
+                </div>
+                <div id="iniz-penalita-block" style="display:none; font-size:0.8em; color:#ff9800; margin-bottom:6px;">⚠️ Sorpresa fallita: Percezione con −20 applicato</div>
+                <button class="action-trigger btn-roll" style="margin-bottom:0;" onclick="eseguiIniziatova()">🎲 Risolvi Iniziativa</button>
+            </div>
+            <div id="iniz-result-block" style="display:none; margin-top:8px; padding:8px; border-radius:6px; font-size:0.9em;"></div>
+            <button id="iniz-start-btn" style="display:none; width:100%; margin-top:8px;" class="action-trigger btn-next" onclick="iniziaCombattimento()">⚔️ Inizia Combattimento</button>
+        </div>
+
+        <!-- ROUND BAR -->
+        <div id="round-bar" style="display:none;">
+            <div>⚔️ Round <span id="round-counter">1</span></div>
+            <div id="reaction-info" style="font-size:0.75em; color:#aaa;">Reazioni: <span id="reaction-count">0</span> <span id="reaction-penalty"></span></div>
+            <button onclick="resetCombat()" style="background:transparent; border:none; color:#555; font-size:0.75em; cursor:pointer; text-decoration:underline;">Nuovo Scontro</button>
+        </div>
+
+        <!-- CONDIZIONI -->
+        <div id="conditions-panel" style="display:none;">
+            <div class="cond-column">
+                <div class="cond-col-title pg">💚 Condizioni PG</div>
+                <div class="cond-add-row">
+                    <select id="cond-select-pg"></select>
+                    <input type="number" id="cond-val-pg" placeholder="X" min="1" value="">
+                    <button class="cond-add-btn" onclick="addCondition('pg')">+</button>
+                </div>
+                <div id="cond-list-pg"></div>
+            </div>
+            <div class="cond-column">
+                <div class="cond-col-title mostro">❤️ Condizioni Mostro</div>
+                <div class="cond-add-row">
+                    <select id="cond-select-mostro"></select>
+                    <input type="number" id="cond-val-mostro" placeholder="X" min="1" value="">
+                    <button class="cond-add-btn" onclick="addCondition('mostro')">+</button>
+                </div>
+                <div id="cond-list-mostro"></div>
+            </div>
+        </div>
+
         <div class="roles-container">
-            <div id="role-a" class="role-box active-att">PNG<br><small id="status-a">ATTACCA</small></div>
+            <div id="role-a" class="role-box active-att">PG<br><small id="status-a">ATTACCA</small></div>
             <div id="role-b" class="role-box">Mostro<br><small id="status-b">DIFENDE</small></div>
         </div>
 
@@ -245,8 +325,8 @@
         </div>
 
         <div id="png-att-selector-block" class="selector-container">
-            <div class="selector-title">Seleziona Capacità d'Attacco per il PNG</div>
-            <select id="combat-weapon-style" style="width:100%;" onchange="updateCombatLabels(); saveData()">
+            <div class="selector-title">Seleziona Capacità d'Attacco per il PG</div>
+            <select id="combat-weapon-style" style="width:100%;" onchange="updateCombatLabels()">
                 <option value="Armi a Lama">Armi a Lama (<span id="opt-val-lama">10</span>%)</option>
                 <option value="Armi ad Asta">Armi ad Asta (<span id="opt-val-asta">10</span>%)</option>
                 <option value="Armi Contundenti">Armi Contundenti (<span id="opt-val-cont">10</span>%)</option>
@@ -255,7 +335,7 @@
         </div>
 
         <div id="png-def-selector-block" class="selector-container" style="display: none;">
-            <div class="selector-title">Scegli Difesa PNG per questo Round</div>
+            <div class="selector-title">Scegli Difesa PG per questo Round</div>
             <div class="def-buttons">
                 <button id="btn-def-arma" class="def-btn selected" onclick="setPngDefense('arma')">Arma Utilizzata (<span id="lbl-val-arma">10</span>%)</button>
                 <button id="btn-def-schivata" class="def-btn" onclick="setPngDefense('schivata')">Schivata (<span id="lbl-val-schivata">10</span>%)</button>
@@ -265,9 +345,70 @@
         <button id="action-btn" class="action-trigger btn-roll" onclick="rollDice()">Tira i Dadi</button>
         <button id="next-btn" class="action-trigger btn-next" onclick="prossimoTurno()" style="display: none;">Prossimo Turno</button>
 
+        <!-- BLOCCO AZIONE MOSTRO (turno mostro) -->
+        <div id="monster-action-block" style="display:none;">
+            <div style="background:#1a0a0a; border:1px solid #5a1a1a; border-radius:8px; padding:10px; margin-bottom:10px;">
+                <div style="font-size:0.7em; color:#aaa; text-transform:uppercase; font-weight:bold; margin-bottom:6px; text-align:center;">Azione del Mostro — D6</div>
+                <div style="display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:10px;">
+                    <div id="monster-d6-die" style="font-size:2em; font-weight:bold; color:#ff4646; background:#2b0a0a; border:2px solid #8b0000; border-radius:8px; min-width:56px; height:56px; display:flex; align-items:center; justify-content:center;">-</div>
+                    <div id="monster-d6-label" style="font-size:0.85em; color:#aaa; font-style:italic;">Consulta la tabella azioni del mostro</div>
+                </div>
+                <div style="font-size:0.7em; color:#d4a373; font-weight:bold; text-transform:uppercase; margin-bottom:6px; text-align:center;">Tipo di Azione</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                    <button class="def-btn" onclick="monsterActionType('fisico')" id="btn-mact-fisico">⚔️ Fisico</button>
+                    <button class="def-btn" onclick="monsterActionType('magico')" id="btn-mact-magico">🧠 Magico</button>
+                    <button class="def-btn" onclick="monsterActionType('speciale')" id="btn-mact-speciale">🎯 Speciale</button>
+                    <button class="def-btn" onclick="monsterActionType('salta')" id="btn-mact-salta" style="border-color:#555; color:#888;">⏭️ Salta Turno Mostro</button>
+                </div>
+            </div>
+
+            <!-- Blocco attacco magico -->
+            <div id="monster-magic-block" style="display:none; background:#0f1b29; border:1px solid #0288d1; border-radius:8px; padding:10px; margin-bottom:10px;">
+                <div style="font-size:0.75em; color:#0288d1; font-weight:bold; text-transform:uppercase; margin-bottom:6px;">🧠 Attacco Magico — Tiro Protezione Magica</div>
+                <div style="font-size:0.8em; color:#aaa; margin-bottom:8px;">Il mostro non tira — tu devi superare la tua Protezione Magica.</div>
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px; background:#111; padding:6px; border-radius:6px;">
+                    <span style="font-size:0.8em; color:#aaa;">Prot. Magica:</span>
+                    <strong id="magic-prot-display" style="color:#03a9f4; font-size:1.1em;">0%</strong>
+                </div>
+                <button class="action-trigger btn-roll" style="margin-bottom:0;" onclick="rollMagicDefense()">🎲 Tira Protezione Magica</button>
+            </div>
+
+            <!-- Blocco attacco speciale -->
+            <div id="monster-special-block" style="display:none; background:#1a1a0a; border:1px solid #d4a373; border-radius:8px; padding:10px; margin-bottom:10px;">
+                <div style="font-size:0.75em; color:#d4a373; font-weight:bold; text-transform:uppercase; margin-bottom:8px;">🎯 Attacco Speciale — Test su Statistica</div>
+                <div class="grid" style="margin-bottom:8px;">
+                    <div class="col">
+                        <label>Statistica da testare</label>
+                        <select id="special-stat-select" onchange="updateSpecialStatDisplay()"></select>
+                    </div>
+                    <div class="col">
+                        <label style="display:flex; align-items:center; justify-content:space-between;">
+                            Difficoltà
+                            <button onclick="randomizzaDifficolta()" style="background:#333; border:1px solid #555; color:#d4a373; border-radius:4px; padding:1px 6px; font-size:0.85em; cursor:pointer;" title="Tira D8 per difficoltà casuale">🎲 D8</button>
+                        </label>
+                        <select id="special-difficulty" onchange="updateSpecialStatDisplay()">
+                            <option value="30">1 - Gioco da ragazzi (+30%)</option>
+                            <option value="20">2 - Senza sforzo (+20%)</option>
+                            <option value="10">3 - Facile (+10%)</option>
+                            <option value="0" selected>4-5 - Normale (+0%)</option>
+                            <option value="-10">6 - Impegnativo (-10%)</option>
+                            <option value="-20">7 - Difficile (-20%)</option>
+                            <option value="-30">8 - Impossibile (-30%)</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px; background:#111; padding:6px; border-radius:6px; font-size:0.85em;">
+                    <span style="color:#aaa;">Valore base:</span> <strong id="special-stat-base" style="color:#d4a373;">10%</strong>
+                    <span style="color:#555;">|</span>
+                    <span style="color:#aaa;">Target finale:</span> <strong id="special-stat-target" style="color:#fff;">10%</strong>
+                </div>
+                <button class="action-trigger btn-roll" style="background:#7b5e00; margin-bottom:0;" onclick="rollSpecialAttack()">🎲 Effettua il Test</button>
+            </div>
+        </div>
+
         <div class="dice-display">
             <div class="die-container">
-                <div class="die-label">Dado PNG</div>
+                <div class="die-label">Dado PG</div>
                 <div id="die-a" class="die">-</div>
             </div>
             <div class="die-container">
@@ -859,7 +1000,7 @@
             
             <div class="col" style="margin-bottom: 12px;">
                 <label for="dice-select-skill">Seleziona Capacità / Caratteristica</label>
-                <select id="dice-select-skill" style="width: 100%;" onchange="updateDiceTabTarget(); saveData()"></select>
+                <select id="dice-select-skill" style="width: 100%;" onchange="updateDiceTabTarget()"></select>
             </div>
 
             <div style="margin-bottom: 12px; display: flex; flex-direction: column; gap: 10px;">
@@ -872,8 +1013,8 @@
                     </select>
                 </div>
                 <div class="col">
-                    <label for="dice-difficulty">Tabella Difficoltà (D8)</label>
-                    <select id="dice-difficulty" onchange="updateDiceTabTarget(); saveData()">
+                    <label for="dice-difficulty" style="display:flex; align-items:center; justify-content:space-between;">Tabella Difficoltà (D8)<button onclick="randomizzaDifficoltaDice()" style="background:#333; border:1px solid #555; color:#d4a373; border-radius:4px; padding:1px 6px; font-size:0.85em; cursor:pointer;" title="Tira D8 per difficoltà casuale">🎲 D8</button></label>
+                    <select id="dice-difficulty" onchange="updateDiceTabTarget()">
                         <option value="30">1 - Gioco da ragazzi (+30%)</option>
                         <option value="20">2 - Senza sforzo (+20%)</option>
                         <option value="10">3 - Facile (+10%)</option>
@@ -926,13 +1067,46 @@
     </div>
 
     <div class="app-footer">
-        KER NETHALAS COMPANION • release v1.5.1
+        KER NETHALAS COMPANION • release v1.5.0
     </div>
 </div>
 
 <script>
     let pngAttacca = true; 
     let difesaSelezionataPng = 'arma'; 
+    let roundCorrente = 1;
+    let turniInRound = 0; // conta i turni nel round corrente (0=nessuno, 1=primo, 2=secondo→nuovo round)
+    let reactionCount = 0;
+    let iniziativaMode = ''; // 'normale' o 'sorpresa'
+    let sorpresaFallita = false;
+    let combattimentoInCorso = false;
+
+    // Definizione condizioni
+    const CONDIZIONI = [
+        { id:'a-terra',      label:'A Terra',       type:'flag' },
+        { id:'accecato',     label:'Accecato',       type:'flag' },
+        { id:'addormentato', label:'Addormentato',   type:'flag' },
+        { id:'ammaliato',    label:'Ammaliato',      type:'flag' },
+        { id:'avvelenato',   label:'Avvelenato (X)', type:'dmg',   placeholder:'X' },
+        { id:'confuso',      label:'Confuso (X)',    type:'timer', placeholder:'turni' },
+        { id:'congelamento', label:'Congelamento',   type:'flag' },
+        { id:'impaurito',    label:'Impaurito (XX)', type:'decay', placeholder:'XX' },
+        { id:'in-fiamme',    label:'In Fiamme',      type:'dmg1' },
+        { id:'malato',       label:'Malato (XX)',    type:'flag',  placeholder:'XX' },
+        { id:'maledetto',    label:'Maledetto',      type:'flag' },
+        { id:'occultato',    label:'Occultato',      type:'flag' },
+        { id:'paralizzato',  label:'Paralizzato',    type:'flag' },
+        { id:'sanguinamento',label:'Sanguinamento (X)', type:'dmg', placeholder:'X' },
+        { id:'stordito',     label:'Stordito (X)',   type:'timer', placeholder:'turni' },
+        { id:'trattenuto',   label:'Trattenuto',     type:'flag' },
+    ];
+
+    // Stato condizioni attive: { pg: [], mostro: [] }
+    // Ogni entry: { id, label, type, value }
+    const activeConditions = { pg: [], mostro: [] };
+
+    // Helper: un tiro d100 è critico se le due cifre sono uguali (11,22,...99,00→100)
+    function isDoppio(n) { if (n === 100) return true; var d = Math.floor(n / 10); return d === (n % 10); }
     
     let idLama = "", idAsta = "", idContundenti = "", idDisarmato = "", idSchivata = "";
 
@@ -948,7 +1122,7 @@
         6: "Aggiungi +D6 alla tua Riserva Danni per il tuo prossimo attacco.",
         7: "Ottieni Vantaggio sul tuo prossimo attacco.",
         8: "Spingi il tuo vantaggio, riducendo la prossima Prova Difensiva del tuo avversario di -20.",
-        9: "Prendi un attimo di respiro dopo haber respinto l’attacco del tuo avversario. Recupera 2 Robustezza.",
+        9: "Prendi un attimo di respiro dopo aver respinto l’attacco del tuo avversario. Recupera 2 Robustezza.",
         10: "Il tuo prossimo attacco non subisce il consueto Svantaggio alla tua Capacità di attacco quando miri a una parte del corpo specifica."
     };
 
@@ -964,6 +1138,267 @@
         9: "La creatura recupera D4 Salute.",
         10: "La creatura ottiene immediatamente un Crypto / nuovo turno."
     };
+
+    // ================= INIZIATIVA =================
+    function iniziativaType(mode) {
+        iniziativaMode = mode;
+        sorpresaFallita = false;
+        document.getElementById('iniz-input-block').style.display = 'block';
+        document.getElementById('iniz-result-block').style.display = 'none';
+        document.getElementById('iniz-start-btn').style.display = 'none';
+        document.getElementById('iniz-penalita-block').style.display = 'none';
+        var lbl = document.getElementById('iniz-label-pg');
+        lbl.innerText = mode === 'sorpresa' ? 'Furtività PG' : 'Percezione PG';
+        // Pre-popola con valore dalla scheda
+        var idx = mode === 'sorpresa' ? 6 : 3; // Furtività=6, Percezione=3
+        var el = document.getElementById('sk-val-' + idx);
+        if (el) document.getElementById('iniz-val-pg').value = el.value || 10;
+    }
+
+    function eseguiIniziatova() {
+        var basePg = parseInt(document.getElementById('iniz-val-pg').value) || 10;
+        var valMostro = parseInt(document.getElementById('iniz-val-mostro').value) || 10;
+        var targetPg = basePg;
+        if (sorpresaFallita) targetPg = Math.max(0, basePg - 20);
+
+        var rollPg = Math.floor(Math.random() * 100) + 1;
+        var rollMostro = Math.floor(Math.random() * 100) + 1;
+        var succPg = rollPg <= targetPg;
+        var succMostro = rollMostro <= valMostro;
+
+        var html = '<div style="display:flex;gap:8px;justify-content:center;margin-bottom:8px;">';
+        html += '<div style="text-align:center;"><div style="font-size:0.65em;color:#aaa;">PG</div><div class="die ' + (succPg?'winner':'loser') + '" style="min-width:50px;">' + rollPg + '</div></div>';
+        html += '<div style="text-align:center;"><div style="font-size:0.65em;color:#aaa;">Mostro</div><div class="die ' + (succMostro?'winner':'loser') + '" style="min-width:50px;">' + rollMostro + '</div></div>';
+        html += '</div>';
+
+        var pgVince = false;
+        var bonusPrimoAttacco = 0;
+
+        if (iniziativaMode === 'sorpresa' && !sorpresaFallita) {
+            if (succPg && !succMostro) {
+                pgVince = true; bonusPrimoAttacco = 20;
+                html += '<div style="color:#4caf50;font-weight:bold;">🤫 SORPRESA RIUSCITA! Hai l&#39;iniziativa con +20 al primo attacco.</div>';
+            } else {
+                sorpresaFallita = true;
+                document.getElementById('iniz-penalita-block').style.display = 'block';
+                document.getElementById('iniz-label-pg').innerText = 'Percezione PG (−20 applicato)';
+                var percIdx = 3;
+                var percEl = document.getElementById('sk-val-' + percIdx);
+                document.getElementById('iniz-val-pg').value = Math.max(0, (parseInt(percEl ? percEl.value : 10) || 10) - 20);
+                html += '<div style="color:#ff9800;font-weight:bold;">🤫 Sorpresa fallita — Prova Iniziativa con −20 alla Percezione.</div>';
+                document.getElementById('iniz-result-block').style.display = 'block';
+                document.getElementById('iniz-result-block').innerHTML = html;
+                return;
+            }
+        } else {
+            if (succPg && !succMostro) { pgVince = true; }
+            else if (succMostro && !succPg) { pgVince = false; }
+            else if (succPg && succMostro) { pgVince = rollPg > rollMostro; }
+            else { pgVince = rollPg > rollMostro; }
+
+            if (pgVince) {
+                html += '<div style="color:#4caf50;font-weight:bold;">✅ Hai l&#39;iniziativa! Agisci per primo.</div>';
+            } else {
+                html += '<div style="color:#ef5350;font-weight:bold;">❌ Il Mostro ha l&#39;iniziativa! Agisce per primo.</div>';
+            }
+        }
+
+        // Segnala critici iniziativa
+        if (isDoppio(rollPg)) html += '<div style="color:#ffb703;font-size:0.8em;margin-top:4px;">⭐ Critico sul dado PG!</div>';
+        if (isDoppio(rollMostro)) html += '<div style="color:#ffb703;font-size:0.8em;">⭐ Critico sul dado Mostro!</div>';
+
+        document.getElementById('iniz-result-block').style.display = 'block';
+        document.getElementById('iniz-result-block').innerHTML = html;
+        document.getElementById('iniz-result-block').style.backgroundColor = pgVince ? '#0d1a0d' : '#1a0d0d';
+        document.getElementById('iniz-result-block').style.border = pgVince ? '1px solid #2e7d32' : '1px solid #c62828';
+
+        // Salva chi inizia e il bonus
+        window._pgIniziaPerPrimo = pgVince;
+        window._bonusPrimoAttacco = bonusPrimoAttacco;
+
+        document.getElementById('iniz-start-btn').style.display = 'block';
+        document.getElementById('iniz-start-btn').innerText = pgVince ? '⚔️ Inizia — Turno PG' : '⚔️ Inizia — Turno Mostro';
+    }
+
+    function iniziaCombattimento() {
+        combattimentoInCorso = true;
+        roundCorrente = 1;
+        turniInRound = 0;
+        reactionCount = 0;
+        activeConditions.pg = [];
+        activeConditions.mostro = [];
+        renderConditions('pg');
+        renderConditions('mostro');
+
+        pngAttacca = window._pgIniziaPerPrimo !== false;
+
+        document.getElementById('iniziativa-panel').style.display = 'none';
+        document.getElementById('round-bar').style.display = 'flex';
+        document.getElementById('conditions-panel').style.display = 'grid';
+        aggiornaRoundBar();
+        updateCombatLayout();
+
+        if (window._bonusPrimoAttacco > 0) {
+            document.getElementById('table-box').innerHTML = '<span class="table-title">⭐ Bonus Sorpresa</span><div class="target-info">Primo attacco con +' + window._bonusPrimoAttacco + ' alla Capacit&#224; d&#39;attacco</div>';
+            document.getElementById('table-box').style.display = 'block';
+        }
+    }
+
+    function resetCombat() {
+        combattimentoInCorso = false;
+        roundCorrente = 1;
+        turniInRound = 0;
+        reactionCount = 0;
+        activeConditions.pg = [];
+        activeConditions.mostro = [];
+        renderConditions('pg');
+        renderConditions('mostro');
+        pngAttacca = true;
+        document.getElementById('iniziativa-panel').style.display = 'block';
+        document.getElementById('round-bar').style.display = 'none';
+        document.getElementById('conditions-panel').style.display = 'none';
+        document.getElementById('iniz-input-block').style.display = 'none';
+        document.getElementById('iniz-result-block').style.display = 'none';
+        document.getElementById('iniz-start-btn').style.display = 'none';
+        document.getElementById('result-box').style.display = 'none';
+        document.getElementById('table-box').style.display = 'none';
+        document.getElementById('monster-action-block').style.display = 'none';
+        document.getElementById('action-btn').style.display = 'block';
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('die-a').innerText = '-';
+        document.getElementById('die-b').innerText = '-';
+        document.getElementById('die-a').className = 'die';
+        document.getElementById('die-b').className = 'die';
+        updateCombatLayout();
+    }
+
+    function aggiornaRoundBar() {
+        document.getElementById('round-counter').innerText = roundCorrente;
+        document.getElementById('reaction-count').innerText = reactionCount;
+        var pen = reactionCount > 0 ? '(−' + (reactionCount * 20) + ' alle Reazioni successive)' : '';
+        document.getElementById('reaction-penalty').innerText = pen;
+    }
+
+    function updateCombatLayout() {
+        var roleA = document.getElementById('role-a');
+        var roleB = document.getElementById('role-b');
+        var statusA = document.getElementById('status-a');
+        var statusB = document.getElementById('status-b');
+        var attBlock = document.getElementById('png-att-selector-block');
+        var defBlock = document.getElementById('png-def-selector-block');
+        var monsterBlock = document.getElementById('monster-action-block');
+
+        if (pngAttacca) {
+            roleA.className = 'role-box active-att';
+            roleB.className = 'role-box';
+            statusA.innerText = 'ATTACCA';
+            statusB.innerText = 'DIFENDE';
+            attBlock.style.display = 'block';
+            defBlock.style.display = 'none';
+            monsterBlock.style.display = 'none';
+            document.getElementById('action-btn').style.display = 'block';
+        } else {
+            roleA.className = 'role-box';
+            roleB.className = 'role-box active-dif';
+            statusA.innerText = 'DIFENDE';
+            statusB.innerText = 'ATTACCA';
+            attBlock.style.display = 'none';
+            defBlock.style.display = 'none';
+            var d6 = Math.floor(Math.random() * 6) + 1;
+            document.getElementById('monster-d6-die').innerText = d6;
+            document.getElementById('monster-d6-label').innerText = 'Risultato ' + d6 + ' — consulta la tabella azioni del mostro';
+            monsterBlock.style.display = 'block';
+            ['fisico','magico','speciale','salta'].forEach(function(t) {
+                document.getElementById('btn-mact-' + t).classList.remove('selected');
+            });
+            document.getElementById('action-btn').style.display = 'none';
+            var pm = parseInt(document.getElementById('stat-prot-magica').value) || 0;
+            document.getElementById('magic-prot-display').innerText = pm + '%';
+            populateSpecialStatSelect();
+        }
+    }
+
+    // ================= CONDIZIONI =================
+    function populateConditionSelects() {
+        ['pg','mostro'].forEach(function(who) {
+            var sel = document.getElementById('cond-select-' + who);
+            sel.innerHTML = '';
+            CONDIZIONI.forEach(function(c) {
+                var opt = document.createElement('option');
+                opt.value = c.id;
+                opt.textContent = c.label;
+                sel.appendChild(opt);
+            });
+        });
+    }
+
+    function addCondition(who) {
+        var sel = document.getElementById('cond-select-' + who);
+        var valEl = document.getElementById('cond-val-' + who);
+        var condId = sel.value;
+        var cond = CONDIZIONI.find(function(c) { return c.id === condId; });
+        if (!cond) return;
+
+        var value = parseInt(valEl.value) || 0;
+
+        // Cumulativa: se già presente, somma il valore
+        var existing = activeConditions[who].find(function(c) { return c.id === condId; });
+        if (existing && (cond.type === 'dmg' || cond.type === 'timer' || cond.type === 'decay')) {
+            existing.value = (existing.value || 0) + (value || 1);
+        } else if (!existing) {
+            activeConditions[who].push({ id: cond.id, label: cond.label, type: cond.type, value: value || (cond.type === 'flag' || cond.type === 'dmg1' ? 0 : 1) });
+        }
+        valEl.value = '';
+        renderConditions(who);
+    }
+
+    function removeCondition(who, condId) {
+        activeConditions[who] = activeConditions[who].filter(function(c) { return c.id !== condId; });
+        renderConditions(who);
+    }
+
+    function renderConditions(who) {
+        var list = document.getElementById('cond-list-' + who);
+        list.innerHTML = '';
+        if (activeConditions[who].length === 0) {
+            list.innerHTML = '<div style="font-size:0.75em;color:#555;text-align:center;padding:4px;">Nessuna condizione</div>';
+            return;
+        }
+        activeConditions[who].forEach(function(c) {
+            var div = document.createElement('div');
+            var cls = 'cond-tag';
+            if (c.type === 'dmg' || c.type === 'dmg1') cls += ' dmg';
+            else if (c.type === 'timer' || c.type === 'decay') cls += ' timer';
+            div.className = cls;
+            var valStr = '';
+            if (c.type === 'dmg') valStr = '<span class="cond-val">(' + c.value + ' dmg/turno)</span>';
+            else if (c.type === 'dmg1') valStr = '<span class="cond-val">(1 dmg/turno)</span>';
+            else if (c.type === 'timer') valStr = '<span class="cond-val">(' + c.value + ' turni)</span>';
+            else if (c.type === 'decay') valStr = '<span class="cond-val">(−' + c.value + ')</span>';
+            div.innerHTML = '<span><span class="cond-name">' + c.label.split(' (')[0] + '</span>' + valStr + '</span>'
+                + '<button class="cond-remove" onclick="removeCondition(&#39;' + who + '&#39;,&#39;' + c.id + '&#39;)">✕</button>';
+            list.appendChild(div);
+        });
+    }
+
+    function tickConditions() {
+        // Chiamata a ogni fine round
+        var reminders = { pg: [], mostro: [] };
+        ['pg','mostro'].forEach(function(who) {
+            activeConditions[who].forEach(function(c) {
+                if (c.type === 'dmg') reminders[who].push('💢 ' + c.label.split(' (')[0] + ': ' + c.value + ' danno (ignora Armatura)');
+                if (c.type === 'dmg1') reminders[who].push('🔥 In Fiamme: 1 danno da Fuoco (ignora Armatura)');
+                if (c.type === 'timer') { c.value = Math.max(0, c.value - 1); if (c.value === 0) reminders[who].push('✅ ' + c.label.split(' (')[0] + ' rimossa!'); }
+                if (c.type === 'decay') { c.value = Math.max(0, c.value - 10); if (c.value === 0) reminders[who].push('✅ Impaurito rimosso!'); }
+            });
+            // Rimuovi condizioni timer/decay a 0
+            activeConditions[who] = activeConditions[who].filter(function(c) {
+                return !((c.type === 'timer' || c.type === 'decay') && c.value === 0);
+            });
+            renderConditions(who);
+        });
+        return reminders;
+    }
 
     window.onload = function() {
         const skCont = document.getElementById('skills-container-list');
@@ -1015,9 +1450,7 @@
         setupAutoSave();
         populateDiceTabSkills();
         updateXpUI();
-
-        // Salva sempre prima di chiudere/ricaricare la pagina
-        window.addEventListener('beforeunload', () => { saveData(); });
+        populateConditionSelects();
     };
 
     function generateSlots(targetId, count, startNum, prefix) {
@@ -1324,8 +1757,8 @@
 
         if (pngAttacca) {
             const stileNome = document.getElementById('combat-weapon-style').value;
-            tableHTML = `<span class="table-title">Fase d'Attacco del PNG (${stileNome})</span>
-                         <div class="target-info">Target PNG: ${targetPng}% | Target Mostro (Difesa): ${targetMostro}%</div>`;
+            tableHTML = `<span class="table-title">Fase d'Attacco del PG (${stileNome})</span>
+                         <div class="target-info">Target PG: ${targetPng}% | Target Mostro (Difesa): ${targetMostro}%</div>`;
             
             if (succA && !succB) {
                 dieAElement.classList.add('winner');
@@ -1352,12 +1785,17 @@
                 dieBElement.classList.add('winner');
                 reportHTML = `<span class="lose-text">FALLIMENTO.</span> Il tuo colpo va a vuoto.`;
             } else {
-                reportHTML = `<span class="lose-text">STALLO.</span> Entrambi falliscono il tiro nelle ombre.`;
+                const _curRob = parseInt(document.getElementById('cur-robustezza').value) || 0;
+                document.getElementById('cur-robustezza').value = Math.max(0, _curRob - 1);
+                syncToCombat();
+                const _monHp = parseInt(document.getElementById('monster-hp').innerText) || 0;
+                document.getElementById('monster-hp').innerText = Math.max(0, _monHp - 1);
+                reportHTML = `<span class="lose-text">STALLO.</span> Entrambi falliscono il tiro nelle ombre.<br><span style="color:#ff9800; font-size:0.85em;">💥 Danno automatico: −1 Robustezza PG · −1 Salute Mostro (non mitigabile)</span>`;
             }
         } else {
             const difesaNome = difesaSelezionataPng === 'arma' ? "Parata con Arma" : "Schivata";
-            tableHTML = `<span class="table-title">Fase di Difesa del PNG (${difesaNome})</span>
-                         <div class="target-info">Target Mostro (Attacco): ${targetMostro}% | Target PNG: ${targetPng}%</div>`;
+            tableHTML = `<span class="table-title">Fase di Difesa del PG (${difesaNome})</span>
+                         <div class="target-info">Target Mostro (Attacco): ${targetMostro}% | Target PG: ${targetPng}%</div>`;
             
             if (succB && !succA) {
                 dieBElement.classList.add('winner');
@@ -1369,8 +1807,8 @@
                     dieAElement.classList.add('loser');
                     reportHTML = `<span class="lose-text">DIFESA SUPERATA!</span> Il dado del Mostro è più alto del tuo (${rollB} vs ${rollA}). Subisci il colpo!`;
                 } else {
-                    dieAElement.classList.add('loser');
                     dieAElement.classList.add('winner');
+                    dieBElement.classList.add('loser');
                     const d10 = Math.floor(Math.random() * 10) + 1;
                     const mossaP = mosseGiocatore[d10];
                     reportHTML = `<span class="win-text">DIFESA RIUSCITA CON SUCCESSO!</span> Il tuo dado è più alto (${rollA} vs ${rollB}).<br><br>⚡ <strong>Mossa Difensiva Giocatore (D10 [${d10}]):</strong> <span style="color:#4caf50; font-weight:bold;">${mossaP}</span>`;
@@ -1380,8 +1818,22 @@
                 dieAElement.classList.add('winner');
                 reportHTML = `<span class="win-text">IL MOSTRO MANCA!</span> Il colpo è fuori bersaglio.`;
             } else {
-                reportHTML = `<span class="win-text">SCHIVATA AUTOMATICA.</span> Entrambi i tiri falliscono.`;
+                const _curRob2 = parseInt(document.getElementById('cur-robustezza').value) || 0;
+                document.getElementById('cur-robustezza').value = Math.max(0, _curRob2 - 1);
+                syncToCombat();
+                const _monHp2 = parseInt(document.getElementById('monster-hp').innerText) || 0;
+                document.getElementById('monster-hp').innerText = Math.max(0, _monHp2 - 1);
+                reportHTML = `<span class="lose-text">STALLO.</span> Entrambi i tiri falliscono nelle ombre.<br><span style="color:#ff9800; font-size:0.85em;">💥 Danno automatico: −1 Robustezza PG · −1 Salute Mostro (non mitigabile)</span>`;
             }
+        }
+
+        // Banner critico sul dado PG (rollA)
+        if (isDoppio(rollA)) {
+            var critType = (rollA <= (pngAttacca ? (getValoreCapacitaAttaccoAttuale() + 10) : (difesaSelezionataPng === 'arma' ? getValoreCapacitaAttaccoAttuale() : (parseInt(document.getElementById(idSchivata).value)||10))));
+            var critBannerCombat = critType
+                ? '<div style="background:#7b5e00;border:3px solid #ffb703;border-radius:6px;padding:6px 10px;margin-top:8px;color:#fff;font-weight:bold;text-align:center;">&#11088; SUCCESSO CRITICO sul dado PG! &#11088; Segna la capacità usata per la progressione</div>'
+                : '<div style="background:#8b4500;border:3px solid #ff9800;border-radius:6px;padding:6px 10px;margin-top:8px;color:#fff;font-weight:bold;text-align:center;">&#9888; FALLIMENTO CRITICO sul dado PG! &#9888;</div>';
+            reportHTML += critBannerCombat;
         }
 
         resBox.innerHTML = reportHTML;
@@ -1396,40 +1848,210 @@
     function prossimoTurno() {
         pngAttacca = !pngAttacca;
 
-        const roleA = document.getElementById('role-a');
-        const roleB = document.getElementById('role-b');
-        const statusA = document.getElementById('status-a');
-        const statusB = document.getElementById('status-b');
-        const attBlock = document.getElementById('png-att-selector-block');
-        const defBlock = document.getElementById('png-def-selector-block');
-
-        if (pngAttacca) {
-            roleA.className = "role-box active-att";
-            roleB.className = "role-box";
-            statusA.innerText = "ATTACCA";
-            statusB.innerText = "DIFENDE";
-            attBlock.style.display = "block";
-            defBlock.style.display = "none";
-        } else {
-            roleA.className = "role-box";
-            roleB.className = "role-box active-dif";
-            statusA.innerText = "DIFENDE";
-            statusB.innerText = "ATTACCA";
-            attBlock.style.display = "block"; 
-            defBlock.style.display = "block";
-        }
-
+        // Reset dadi e risultati
         document.getElementById('die-a').innerText = "-";
         document.getElementById('die-b').innerText = "-";
         document.getElementById('die-a').className = "die";
         document.getElementById('die-b').className = "die";
         document.getElementById('result-box').style.display = "none";
         document.getElementById('table-box').style.display = "none";
-
-        document.getElementById('action-btn').style.display = "block";
+        document.getElementById('monster-magic-block').style.display = "none";
+        document.getElementById('monster-special-block').style.display = "none";
         document.getElementById('next-btn').style.display = "none";
-        
+
+        // Conta turni nel round
+        turniInRound++;
+        reactionCount = 0; // reset reazioni a ogni turno
+
+        // Quando entrambi hanno agito: fine round
+        if (turniInRound >= 2) {
+            turniInRound = 0;
+            roundCorrente++;
+            // Tick condizioni a fine round
+            var reminders = tickConditions();
+            var reminderHTML = '';
+            ['pg','mostro'].forEach(function(who) {
+                if (reminders[who].length > 0) {
+                    reminderHTML += '<div class="cond-reminder"><strong>' + (who === 'pg' ? 'PG' : 'Mostro') + ':</strong> ' + reminders[who].join(' · ') + '</div>';
+                }
+            });
+            if (reminderHTML) {
+                document.getElementById('table-box').innerHTML = '<span class="table-title">⏰ Fine Round ' + (roundCorrente - 1) + ' — Effetti Condizioni</span>' + reminderHTML;
+                document.getElementById('table-box').style.display = 'block';
+            }
+        }
+
+        aggiornaRoundBar();
+        updateCombatLayout();
         updateCombatLabels();
+    }
+
+    function populateSpecialStatSelect() {
+        const select = document.getElementById('special-stat-select');
+        if (!select) return;
+        select.innerHTML = "";
+
+        // Capacità dalla lista
+        listaCapacita.forEach((sk, idx) => {
+            const opt = document.createElement('option');
+            opt.value = 'sk-val-' + idx;
+            opt.textContent = sk;
+            select.appendChild(opt);
+        });
+
+        // Statistiche extra dalla scheda bio
+        const extraStats = [
+            { id: 'stat-vigore-fisso',       label: 'Vigore' },
+            { id: 'stat-determinazione-ATT', label: 'Determinazione' },
+            { id: 'stat-prot-magica',        label: 'Protezione Magica' },
+        ];
+        extraStats.forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = s.id;
+            opt.textContent = s.label;
+            select.appendChild(opt);
+        });
+
+        updateSpecialStatDisplay();
+    }
+
+    function updateSpecialStatDisplay() {
+        const select = document.getElementById('special-stat-select');
+        if (!select) return;
+        const statId = select.value;
+        const el = document.getElementById(statId);
+        const base = el ? (parseInt(el.value) || 0) : 0;
+        const mod = parseInt(document.getElementById('special-difficulty').value) || 0;
+        const target = Math.max(0, base + mod);
+        document.getElementById('special-stat-base').innerText = base + '%';
+        document.getElementById('special-stat-target').innerText = target + '%';
+    }
+
+    function randomizzaDifficolta() {
+        const d8 = Math.floor(Math.random() * 8) + 1;
+        const mappa = { 1: '30', 2: '20', 3: '10', 4: '0', 5: '0', 6: '-10', 7: '-20', 8: '-30' };
+        document.getElementById('special-difficulty').value = mappa[d8];
+        updateSpecialStatDisplay();
+    }
+
+    function randomizzaDifficoltaDice() {
+        const d8 = Math.floor(Math.random() * 8) + 1;
+        const mappa = { 1: '30', 2: '20', 3: '10', 4: '0', 5: '0', 6: '-10', 7: '-20', 8: '-30' };
+        document.getElementById('dice-difficulty').value = mappa[d8];
+        updateDiceTabTarget();
+    }
+
+    function monsterActionType(type) {
+        // Evidenzia pulsante selezionato
+        ['fisico','magico','speciale','salta'].forEach(t => {
+            document.getElementById('btn-mact-' + t).classList.remove('selected');
+        });
+        document.getElementById('btn-mact-' + type).classList.add('selected');
+
+        // Nascondi sotto-blocchi e reset dado PG
+        document.getElementById('monster-magic-block').style.display = "none";
+        document.getElementById('monster-special-block').style.display = "none";
+        document.getElementById('action-btn').style.display = "none";
+        document.getElementById('result-box').style.display = "none";
+        document.getElementById('table-box').style.display = "none";
+        document.getElementById('die-a').innerText = "-";
+        document.getElementById('die-a').className = "die";
+        document.getElementById('die-b').innerText = "-";
+        document.getElementById('die-b').className = "die";
+
+        if (type === 'fisico') {
+            document.getElementById('png-att-selector-block').style.display = "none";
+            document.getElementById('png-def-selector-block').style.display = "block";
+            document.getElementById('action-btn').style.display = "block";
+        } else if (type === 'magico') {
+            document.getElementById('monster-magic-block').style.display = "block";
+        } else if (type === 'speciale') {
+            document.getElementById('monster-special-block').style.display = "block";
+            updateSpecialStatDisplay();
+        } else if (type === 'salta') {
+            prossimoTurno();
+        }
+    }
+
+    function rollMagicDefense() {
+        const pm = parseInt(document.getElementById('stat-prot-magica').value) || 0;
+        const decine = Math.floor(Math.random() * 10);
+        const unita = Math.floor(Math.random() * 10);
+        let roll = (decine * 10) + unita;
+        if (roll === 0) roll = 100;
+
+        const isCritSuccess = isDoppio(roll) && roll <= pm;
+        const isCritFail = isDoppio(roll) && roll > pm;
+        const success = roll <= pm;
+
+        // Mostra risultato nel dado PG
+        const dieA = document.getElementById('die-a');
+        dieA.innerText = roll;
+        dieA.className = 'die ' + (success ? 'winner' : 'loser');
+
+        let html = `<span class="table-title">🧠 Difesa da Attacco Magico</span>
+                    <div class="target-info">Protezione Magica: ${pm}% | Tiro: ${roll}</div>`;
+        let resHtml = '';
+
+        if (isCritSuccess) {
+            resHtml = `<span class="win-text">🌟 SUCCESSO CRITICO!</span> Hai resistito completamente all'attacco magico. (${roll} ≤ ${pm})<br><span style="color:#ff9800; font-size:0.85em;">⚠️ Segna Protezione Magica per una possibile progressione.</span>`;
+        } else if (success) {
+            resHtml = `<span class="win-text">✅ SUCCESSO!</span> Hai resistito all'attacco magico. (${roll} ≤ ${pm})`;
+        } else if (isCritFail) {
+            resHtml = `<span class="lose-text">💀 FALLIMENTO CRITICO!</span> Subisci l'effetto dell'incantesimo in pieno. (${roll} > ${pm})<br><span style="color:#ff9800; font-size:0.85em;">⚠️ Segna Protezione Magica per una possibile progressione.</span>`;
+        } else {
+            resHtml = `<span class="lose-text">❌ FALLIMENTO.</span> Subisci l'effetto dell'incantesimo. (${roll} > ${pm})`;
+        }
+
+        document.getElementById('table-box').innerHTML = html;
+        document.getElementById('result-box').innerHTML = resHtml;
+        document.getElementById('table-box').style.display = "block";
+        document.getElementById('result-box').style.display = "block";
+        document.getElementById('next-btn').style.display = "block";
+    }
+
+    function rollSpecialAttack() {
+        const select = document.getElementById('special-stat-select');
+        const statId = select.value;
+        const statName = select.options[select.selectedIndex].textContent;
+        const el = document.getElementById(statId);
+        const base = el ? (parseInt(el.value) || 0) : 0;
+        const mod = parseInt(document.getElementById('special-difficulty').value) || 0;
+        const target = Math.max(0, base + mod);
+
+        const decine = Math.floor(Math.random() * 10);
+        const unita = Math.floor(Math.random() * 10);
+        let roll = (decine * 10) + unita;
+        if (roll === 0) roll = 100;
+
+        const isCritSuccess = isDoppio(roll) && roll <= target;
+        const isCritFail = isDoppio(roll) && roll > target;
+        const success = roll <= target;
+
+        // Mostra risultato nel dado PG
+        const dieA = document.getElementById('die-a');
+        dieA.innerText = roll;
+        dieA.className = 'die ' + (success ? 'winner' : 'loser');
+
+        let html = `<span class="table-title">🎯 Test: ${statName}</span>
+                    <div class="target-info">Base: ${base}% | Mod: ${mod >= 0 ? '+' : ''}${mod}% | Target: ${target}% | Tiro: ${roll}</div>`;
+        let resHtml = '';
+
+        if (isCritSuccess) {
+            resHtml = `<span class="win-text">🌟 SUCCESSO CRITICO!</span> Test superato brillantemente. (${roll} ≤ ${target})<br><span style="color:#ff9800; font-size:0.85em;">⚠️ Segna <strong>${statName}</strong> per una possibile progressione.</span>`;
+        } else if (success) {
+            resHtml = `<span class="win-text">✅ SUCCESSO!</span> Hai superato il test su ${statName}. (${roll} ≤ ${target})`;
+        } else if (isCritFail) {
+            resHtml = `<span class="lose-text">💀 FALLIMENTO CRITICO!</span> Test fallito gravemente su ${statName}. (${roll} > ${target})<br><span style="color:#ff9800; font-size:0.85em;">⚠️ Segna <strong>${statName}</strong> per una possibile progressione.</span>`;
+        } else {
+            resHtml = `<span class="lose-text">❌ FALLIMENTO.</span> Non hai superato il test su ${statName}. (${roll} > ${target})`;
+        }
+
+        document.getElementById('table-box').innerHTML = html;
+        document.getElementById('result-box').innerHTML = resHtml;
+        document.getElementById('table-box').style.display = "block";
+        document.getElementById('result-box').style.display = "block";
+        document.getElementById('next-btn').style.display = "block";
     }
 
     // ================= LOGICA SISTEMA AUTOMATICO XP =================
@@ -1502,89 +2124,117 @@
     }
 
     function executeGenericSkillRoll() {
-        const select = document.getElementById('dice-select-skill');
-        const idx = select.value;
-        const nomeCapacita = listaCapacita[idx];
-        
-        const valScheda = parseInt(document.getElementById(`sk-val-${idx}`).value) || 10;
-        const modDifficolta = parseInt(document.getElementById('dice-difficulty').value) || 0;
-        const targetFinale = Math.max(0, valScheda + modDifficolta);
+        var select = document.getElementById('dice-select-skill');
+        var idx = parseInt(select.value);
+        var nomeCapacita = listaCapacita[idx];
 
-        const modType = document.getElementById('dice-modifier-type').value;
-        
-        const decine = Math.floor(Math.random() * 10);
-        const unita = Math.floor(Math.random() * 10);
-        
-        let rollNormale = (decine * 10) + unita;
+        var valScheda = parseInt(document.getElementById('sk-val-' + idx).value) || 10;
+        var modDifficolta = parseInt(document.getElementById('dice-difficulty').value) || 0;
+        var targetFinale = Math.max(0, valScheda + modDifficolta);
+        var modType = document.getElementById('dice-modifier-type').value;
+
+        var decine = Math.floor(Math.random() * 10);
+        var unita = Math.floor(Math.random() * 10);
+
+        var rollNormale = (decine * 10) + unita;
         if (rollNormale === 0) rollNormale = 100;
-        
-        let rollInvertito = (unita * 10) + decine;
+
+        var rollInvertito = (unita * 10) + decine;
         if (rollInvertito === 0) rollInvertito = 100;
-        
-        let dadoUtilizzato = rollNormale;
-        const die1El = document.getElementById('gen-die-1');
-        const die2El = document.getElementById('gen-die-2');
-        const die2Box = document.getElementById('gen-die-2-box');
-        const die1Lbl = document.getElementById('gen-die-1-lbl');
-        
+
+        var dadoUtilizzato = rollNormale;
+
+        var die1El = document.getElementById('gen-die-1');
+        var die2El = document.getElementById('gen-die-2');
+        var die2Box = document.getElementById('gen-die-2-box');
+        var die1Lbl = document.getElementById('gen-die-1-lbl');
+
         die1El.className = "die";
         die2El.className = "die";
         die2Box.style.display = "none";
-        
         die1El.innerText = rollNormale;
         die1Lbl.innerText = "Tiro Base";
 
         if (modType === 'advantage') {
             die2Box.style.display = "block";
             die2El.innerText = rollInvertito;
-            
             dadoUtilizzato = Math.min(rollNormale, rollInvertito);
-            
-            if (rollNormale <= rollInvertito) {
-                die1El.classList.add('winner');
-            } else {
-                die2El.classList.add('winner');
-            }
+            if (rollNormale <= rollInvertito) { die1El.classList.add('winner'); } else { die2El.classList.add('winner'); }
         } else if (modType === 'disadvantage') {
             die2Box.style.display = "block";
             die2El.innerText = rollInvertito;
-            
             dadoUtilizzato = Math.max(rollNormale, rollInvertito);
-            
-            if (rollNormale >= rollInvertito) {
-                die1El.classList.add('loser');
-            } else {
-                die2El.classList.add('loser');
-            }
+            if (rollNormale >= rollInvertito) { die1El.classList.add('loser'); } else { die2El.classList.add('loser'); }
         }
 
-        const isSuccess = dadoUtilizzato <= targetFinale;
-        const outcomeEl = document.getElementById('gen-roll-outcome');
-        
-        if (isSuccess) {
-            outcomeEl.innerHTML = `🎉 SUCCESSO su ${nomeCapacita}!<br><span style="font-size:0.8em; font-weight:normal;">Risultato finale: ${dadoUtilizzato} (Soglia: ${targetFinale}%)</span>`;
-            outcomeEl.style.backgroundColor = "#1e5a3e";
-            outcomeEl.style.color = "#fff";
-            if(modType === 'normal') die1El.classList.add('winner');
-        } else {
-            outcomeEl.innerHTML = `❌ FALLIMENTO su ${nomeCapacita}.<br><span style="font-size:0.8em; font-weight:normal;">Risultato finale: ${dadoUtilizzato} (Soglia: ${targetFinale}%)</span>`;
-            outcomeEl.style.backgroundColor = "#8b0000";
-            outcomeEl.style.color = "#fff";
-            if(modType === 'normal') die1El.classList.add('loser');
+        var isSuccess = (dadoUtilizzato <= targetFinale);
+        var isCrit = isDoppio(dadoUtilizzato);
+        var isCritSuccess = isCrit && isSuccess;
+        var isCritFail = isCrit && !isSuccess;
+
+        // Colora dado
+        if (modType === 'normal') {
+            die1El.className = 'die ' + (isSuccess ? 'winner' : 'loser');
         }
+
+        var outcomeEl = document.getElementById('gen-roll-outcome');
+        var html = '';
+
+        if (isCritSuccess) {
+            html += '<div style="background:#7b5e00;border:3px solid #ffb703;border-radius:6px;padding:8px 10px;margin-bottom:8px;color:#fff;font-size:1em;font-weight:bold;text-align:center;letter-spacing:1px;">&#11088; SUCCESSO CRITICO &#11088; Segna ' + nomeCapacita + ' per la progressione</div>';
+            html += '<span class="win-text">SUCCESSO CRITICO su ' + nomeCapacita + '!</span><br>';
+            html += '<span style="font-size:0.8em;font-weight:normal;">Risultato: ' + dadoUtilizzato + ' (Soglia: ' + targetFinale + '%)</span>';
+            outcomeEl.style.backgroundColor = "#2a5a00";
+            outcomeEl.style.border = "3px solid #ffb703";
+        } else if (isCritFail) {
+            html += '<div style="background:#8b4500;border:3px solid #ff9800;border-radius:6px;padding:8px 10px;margin-bottom:8px;color:#fff;font-size:1em;font-weight:bold;text-align:center;letter-spacing:1px;">&#9888; FALLIMENTO CRITICO &#9888;</div>';
+            html += '<span class="lose-text">FALLIMENTO CRITICO su ' + nomeCapacita + '.</span><br>';
+            html += '<span style="font-size:0.8em;font-weight:normal;">Risultato: ' + dadoUtilizzato + ' (Soglia: ' + targetFinale + '%)</span>';
+            outcomeEl.style.backgroundColor = "#5a2000";
+            outcomeEl.style.border = "3px solid #ff9800";
+        } else if (isSuccess) {
+            html += '<span class="win-text">SUCCESSO su ' + nomeCapacita + '!</span><br>';
+            html += '<span style="font-size:0.8em;font-weight:normal;">Risultato: ' + dadoUtilizzato + ' (Soglia: ' + targetFinale + '%)</span>';
+            outcomeEl.style.backgroundColor = "#1e5a3e";
+            outcomeEl.style.border = "none";
+        } else {
+            html += '<span class="lose-text">FALLIMENTO su ' + nomeCapacita + '.</span><br>';
+            html += '<span style="font-size:0.8em;font-weight:normal;">Risultato: ' + dadoUtilizzato + ' (Soglia: ' + targetFinale + '%)</span>';
+            outcomeEl.style.backgroundColor = "#8b0000";
+            outcomeEl.style.border = "none";
+        }
+
+        outcomeEl.style.color = "#fff";
+        outcomeEl.innerHTML = html;
 
         document.getElementById('dice-results-display').style.display = "block";
         updateDiceTabTarget();
     }
-
     function rollClassicDie(faces) {
-        const result = Math.floor(Math.random() * faces) + 1;
-        const titleEl = document.getElementById('classic-die-title');
-        const resultEl = document.getElementById('classic-die-result');
-        const displayBlock = document.getElementById('classic-dice-display');
+        var result = Math.floor(Math.random() * faces) + 1;
+        var titleEl = document.getElementById('classic-die-title');
+        var resultEl = document.getElementById('classic-die-result');
+        var displayBlock = document.getElementById('classic-dice-display');
 
-        titleEl.innerText = `Risultato Lancio D${faces}`;
+        titleEl.innerText = 'Risultato Lancio D' + faces;
         resultEl.innerText = result;
+
+        // Rimuovi eventuale banner critico precedente
+        var oldBanner = displayBlock.querySelector('.critico-banner');
+        if (oldBanner) oldBanner.remove();
+
+        // Solo per D100: segnala il critico (doppio)
+        if (faces === 100 && isDoppio(result)) {
+            var banner = document.createElement('div');
+            banner.className = 'critico-banner';
+            banner.style.cssText = 'margin-top:8px;border-radius:6px;padding:6px 10px;font-weight:bold;text-align:center;font-size:0.9em;';
+            banner.style.background = '#7b5e00';
+            banner.style.border = '3px solid #ffb703';
+            banner.style.color = '#fff';
+            banner.innerText = '⭐ CRITICO D100! (' + result + ') — doppio rilevato ⭐';
+            displayBlock.appendChild(banner);
+        }
+
         displayBlock.style.display = "block";
     }
 
@@ -2015,9 +2665,6 @@
 
     // ================= FUNZIONI DI EXPORT / IMPORT BACKUP JSON =================
     function exportDataJSON() {
-        // Forza un salvataggio fresco dal DOM prima di esportare
-        saveData();
-
         const dataRaw = localStorage.getItem('ker_nethalas_sheet_data');
         if(!dataRaw || dataRaw === "{}") {
             alert("Nessun dato presente da salvare! Compila prima la scheda.");
